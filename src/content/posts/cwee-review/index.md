@@ -6,9 +6,6 @@ cover: ./cover.png
 tags: ["Certification", "HackTheBox", "CWEE", "Logic Flaw", "Account Takeover", "Code Review", "SAST", "JavaScript"]
 ---
 
-TL;DR: CWEE's course material and modules have noteworthy value. However, the exam itself is a nightmare CTF marathon TODO
-TL;DR: CWEE's course material and modules have noteworthy value. However, the exam itself is a nightmare CTF marathon: mandatory flags across 164 sections, scope creep, unrealistic exploit chains, and a 10-day format that doesn't fit anyone's life, so I'm done with HTB exams.
-
 ### What is the CWEE?
 
 The [Certified Web Exploitation Expert (CWEE)](https://academy.hackthebox.com/preview/certifications/htb-certified-web-exploitation-expert) is HackTheBox's advanced and expert-level web application exploitation certification.
