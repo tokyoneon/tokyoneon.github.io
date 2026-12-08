@@ -1,0 +1,411 @@
+---
+title: HTTP Strict Transport Security
+description: Identify and demonstrate missing or misconfigured HTTP Strict Transport Security, the header that forces browsers to upgrade every future connection to HTTPS.
+tags: [hsts, https, security, headers, encryption, downgrade, mitm, tls, ssl, hardening]
+---
+
+import Tabs from '~/components/atfm/Tabs.astro'
+import TabItem from '~/components/atfm/TabItem.astro'
+import Steps from '~/components/atfm/Steps.astro'
+import { Code } from 'astro-expressive-code/components'
+// The skill is rendered FROM THE REAL FILE, not pasted in. Editing
+// .claude/skills/hsts-audit/SKILL.md updates this page and the download at
+// /skills/hsts-audit/SKILL.md (src/pages/skills/[skill]/SKILL.md.ts).
+import hstsAuditSkill from '/.claude/skills/hsts-audit/SKILL.md?raw'
+import HstsDecisionFlow from './hsts-decision-flow.svg'
+
+<Tabs label="Background">
+
+<TabItem label="Discussion">
+
+HTTP Strict Transport Security (HSTS) is a security mechanism that allows a server to enforce the exclusive use of HTTPS by instructing browsers, via a response header, to automatically upgrade subsequent connections to encrypted channels for the lifetime of the policy. Once a browser has completed one secure connection and received the header, this prevents downgrade attacks and machine-in-the-middle interception, and removes the user's ability to click through invalid certificate warnings, thereby reducing exposure to SSL stripping and other transport-level threats.
+
+</TabItem>
+
+<TabItem label="Risk">
+
+Without HSTS, users may connect over unencrypted HTTP, leaving them vulnerable to SSL stripping, downgrade attacks, and machine-in-the-middle interception of sensitive data. Improper implementation can also enable attackers to bypass HTTPS protections, undermining trust and exposing the server to credential theft or session hijacking.
+
+According to [MITRE ATT&CK](https://attack.mitre.org/techniques/T1689/):
+
+> "Adversaries may similarly target network traffic to downgrade from an encrypted HTTPS connection to an unsecured HTTP connection that exposes network data in clear text."
+
+</TabItem>
+
+<TabItem label="Impact">
+
+According to [Tenable](https://www.tenable.com/plugins/nessus/142960):
+
+> "The remote web server is not enforcing HSTS, as defined by RFC 6797. HSTS is an optional response header that can be configured on the server to instruct the browser to only communicate via HTTPS. The lack of HSTS allows downgrade attacks, SSL-stripping man-in-the-middle attacks, and weakens cookie-hijacking protections."
+
+HSTS-related CVEs:
+
+- https://nvd.nist.gov/vuln/detail/CVE-2024-1509
+- https://nvd.nist.gov/vuln/detail/CVE-2024-35210
+- https://nvd.nist.gov/vuln/detail/CVE-2023-23127
+
+</TabItem>
+
+<TabItem label="References">
+
+- https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security
+- https://datatracker.ietf.org/doc/html/rfc6797#section-6.1
+- https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/07-Test_HTTP_Strict_Transport_Security
+- https://www.tenable.com/plugins/nessus/142960
+- https://cwe.mitre.org/data/definitions/523.html
+- https://capec.mitre.org/data/definitions/94.html
+- https://portswigger.net/kb/issues/01000300_strict-transport-security-not-enforced
+- https://attack.mitre.org/techniques/T1689/
+- https://www.crowdstrike.com/en-us/cybersecurity-101/cyberattacks/downgrade-attack/
+
+</TabItem>
+
+</Tabs>
+
+## Testing Procedure
+
+### Objective
+
+Identify absence or misconfiguration of the Strict-Transport-Security header on the server's HTTPS responses.
+
+<HstsDecisionFlow />
+
+<Tabs label="Testing method" defaultIndex={0}>
+
+<TabItem label="cURL">
+
+> [!NOTE]
+> This method is less reliable and does not demonstrate impact as documented in the Burp method.
+
+Use `curl` to quickly issue an unauthenticated GET request to observe the server's response headers and HSTS configuration.
+
+<Steps>
+
+### Step 1
+
+Define the target server.
+
+```bash
+target='https://tokyoneon.github.io'
+```
+
+### Step 2
+
+Create a regex string to filter HSTS headers.
+
+```bash
+hsts_regex='(?im)^strict-transport-security:.*$'
+```
+
+### Step 3
+
+Issue a GET request using cURL and evaluate the HSTS configuration.
+
+> [!TIP]
+> Some guides and methodologies will recommend viewing the HTTP response headers with `curl` and `-I`, which issues a `HEAD` request. However, servers may reject `HEAD` requests, causing false negatives and leading tools like Nmap to produce inaccurate results.
+>
+> Instead, use `-X GET` with `--output /dev/null` to force GET and discard the HTML output.
+
+```bash
+curl -X GET --output /dev/null -sD - "${target}" | rg -P --null-data --color=always "${hsts_regex}"
+```
+
+### Step 4
+
+Examine the server's response and HSTS header. The HSTS configuration should include:
+
+- `max-age`: the number of seconds a browser must refuse to reach the server over anything but HTTPS. One year (`31536000`) is the minimum that qualifies for preloading. Both OWASP and MDN recommend two years (`63072000`).
+
+Failure to support this directive with a sufficient `max-age` should warrant further investigation with authenticated requests.
+
+Additionally, the configuration may optionally include:
+
+- `includeSubDomains`: extends HTTPS enforcement to every subdomain, so a forgotten or less-maintained host cannot be used as a way into the main domain.
+- `preload`: signals consent to ship the domain in a list compiled into the browsers themselves, so that even a first-ever visit is protected by TLS.
+
+Below, the server does support HSTS, but with a `max-age` of only 300 seconds. The protection expires five minutes after a visitor leaves, so every return visit starts unprotected and is open to SSL-stripping attacks.
+
+```text pwned={10}
+HTTP/2 200
+cache-control: max-age=3600, public
+content-language: en
+content-security-policy: frame-ancestors 'self' *.redacted.tld; report-uri https://redacted.report-uri.com/r/d/csp/enforce
+content-type: text/html; charset=UTF-8
+etag: W/"1755265245"
+expires: Sun, 19 Nov 1978 05:00:00 GMT
+last-modified: Fri, 15 Aug 2025 13:40:45 GMT
+server: nginx
+strict-transport-security: max-age=300
+x-content-type-options: nosniff
+x-drupal-cache: HIT
+```
+
+> [!NOTE]
+> `max-age=0` effectively disables HSTS and nullifies `includeSubDomains` in the same stroke.
+
+By contrast, the following example returns a `max-age` of 31556952 seconds. That clears the baseline, but it's a partial pass: it's short of the two years OWASP recommends, and neither `includeSubDomains` nor `preload` is present, so the policy covers the hostname but not subdomains.
+
+```text mark={6}
+HTTP/2 200
+server: GitHub.com
+content-type: text/html; charset=utf-8
+last-modified: Wed, 19 Nov 2025 12:22:30 GMT
+access-control-allow-origin: *
+strict-transport-security: max-age=31556952
+etag: "691db686-2611f"
+expires: Sun, 09 Aug 2026 19:25:47 GMT
+cache-control: max-age=600
+x-proxy-cache: MISS
+x-github-request-id: 91B8:775C0:33ACC8E:36E7277:6A78D1E3
+x-github-edge-region: iad
+accept-ranges: bytes
+age: 95
+date: Sun, 09 Aug 2026 19:17:22 GMT
+via: 1.1 varnish
+x-served-by: cache-ewr-kewr1740050-EWR
+x-cache: HIT
+x-cache-hits: 0
+x-timer: S1786303042.340093,VS0,VE2
+vary: Accept-Encoding
+x-fastly-request-id: f0e88764e3e46d022c9d0c162c28f4f096cd3ade
+content-length: 155935
+```
+
+</Steps>
+
+</TabItem>
+
+<TabItem label="Nmap">
+
+> [!NOTE]
+> This method is less reliable and does not demonstrate impact as documented in the Burp method.
+
+The Nmap `http-security-headers` script analyzes a web server's HTTP response headers against the OWASP Secure Headers Project to identify missing or misconfigured protections like HSTS, CSP, and X-Frame-Options.
+By default, the script will use an HTTP HEAD request method:
+
+```lua showLineNumbers startLineNumber=118 title="/usr/share/nmap/scripts/http-security-headers.nse" {7}
+-- /usr/share/nmap/scripts/http-security-headers.nse
+      c = c - 1
+      return true
+    end
+  end}
+
+  response = http.head(host, port, path, req_opt)
+
+  output_info = stdnse.output_table()
+
+  if response == nil then
+    return fail("Request failed")
+```
+
+> [!WARNING]
+> The Nmap **http-security-headers** script is prone to false negatives. For example, servers may appear to be missing HSTS support if:
+>
+> - they do not allow HEAD requests
+> - the specified endpoint does not exist, e.g., --script-args=http-security-headers.path=**/path/login**
+
+<Steps>
+
+### Step 1
+
+Use `nmap` with `http-security-headers` [NSE](https://nmap.org/nsedoc/scripts/http-security-headers.html). Scan the server's HTTPS port and examine the script output.
+
+```bash
+nmap -Pn -p443 --script http-security-headers tokyoneon.github.io
+```
+
+```text mark={9-10}
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-08-09 15:16 EDT
+Nmap scan report for tokyoneon.github.io (185.199.109.153)
+Host is up (0.015s latency).
+rDNS record for 185.199.109.153: cdn-185-199-109-153.github.com
+
+PORT    STATE SERVICE
+443/tcp open  https
+| http-security-headers:
+|   Strict_Transport_Security:
+|     Header: Strict-Transport-Security: max-age=31556952
+|   Cache_Control:
+|     Header: Cache-Control: max-age=600
+|   Expires:
+|_    Header: Expires: Sun, 09 Aug 2026 19:25:47 GMT
+
+Nmap done: 1 IP address (1 host up) scanned in 0.50 seconds
+```
+
+</Steps>
+
+</TabItem>
+
+<TabItem label="Burp">
+
+Examining the server responses for HSTS support on an authentication request (e.g., `/login`) is the simplest and most reliable way to validate an HSTS configuration.
+
+<Steps>
+
+### Step 1
+
+Log in and observe the HTTP response to identify the HSTS configuration.
+
+### Step 2
+
+If the server does not support HSTS, configure Burp to perform SSL stripping to quickly emulate a machine-in-the-middle attack and demonstrate the server's susceptibility to such activity.
+
+### Step 3
+
+TODO
+
+### Step 4
+
+TODO
+
+### Step 5
+
+TODO
+
+</Steps>
+
+</TabItem>
+
+</Tabs>
+
+## Automation
+
+<Tabs label="Automation language">
+
+<TabItem label="Python">
+
+```python showLineNumbers
+# python3 hsts.py 'https://tokyoneon.github.io'
+
+from requests import get
+from sys import argv
+from re import search, I
+
+# headers of the FINAL response only, with the certificate verified -- a header
+# from a redirect hop or a bad-cert connection is one a browser would discard
+response = get(f"{argv[1]}", allow_redirects=True)
+headers = response.headers
+
+# .get() is case-insensitive; header names are, too (RFC 9110 5.1)
+hsts = headers.get('Strict-Transport-Security', '')
+# the value may be quoted, and max-age=0 DELETES the policy rather than weakening it
+age = search(r'max-age\s*=\s*"?(\d+)"?', hsts, I)
+
+if age and int(age[1]) > 0:
+    print(f"HSTS supported: {hsts}")
+else:
+    print("HSTS not supported:\n")
+    for header, value in headers.items():
+        print(f"{header}: {value}")
+```
+
+</TabItem>
+
+<TabItem label="Bash">
+
+```bash showLineNumbers
+#!/usr/bin/env bash
+# ./hsts.sh 'https://tokyoneon.github.io'
+
+shopt -s nocasematch
+
+# tr strips the CR of each CRLF header line, which would trail into the output
+mapfile -t headers < <(curl -s -L -D - -o /dev/null "$1" | tr -d '\r')
+
+for h in "${headers[@]}"; do
+  # -L dumps every hop; resetting on each status line keeps only the FINAL response
+  [[ "$h" =~ ^HTTP/ ]] && hsts=""
+  [[ "$h" =~ ^Strict-Transport-Security:[[:space:]]*(.*) ]] && hsts="${BASH_REMATCH[1]}"
+done
+
+# the value may be quoted, and max-age=0 DELETES the policy rather than weakening it
+if [[ -n "$hsts" && "$hsts" =~ max-age[[:space:]]*=[[:space:]]*\"?([0-9]+) && ${BASH_REMATCH[1]} -gt 0 ]]; then
+  echo "HSTS supported: $hsts"
+else
+  echo "HSTS not supported:"
+  printf '%s\n' "${headers[@]}"
+fi
+```
+
+</TabItem>
+
+<TabItem label="Golang">
+
+```go showLineNumbers
+// go run hsts.go https://tokyoneon.github.io
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"os"
+	"regexp"
+	"strconv"
+)
+
+// the value may be quoted, and max-age=0 DELETES the policy rather than weakening it
+var maxAge = regexp.MustCompile(`(?i)max-age\s*=\s*"?(\d+)"?`)
+
+func main() {
+	url := os.Args[1]
+	// Header is the FINAL response's, with the certificate verified
+	resp, _ := http.Get(url)
+	defer resp.Body.Close()
+
+	hsts := resp.Header.Get("Strict-Transport-Security")
+	age := 0
+	if m := maxAge.FindStringSubmatch(hsts); m != nil {
+		age, _ = strconv.Atoi(m[1])
+	}
+
+	if age > 0 {
+		fmt.Println("HSTS supported:", hsts)
+	} else {
+		fmt.Println("HSTS not supported")
+		for k, v := range resp.Header {
+			fmt.Println(k+":", v)
+		}
+	}
+}
+```
+
+</TabItem>
+
+<TabItem label="PowerShell">
+
+```powershell showLineNumbers
+# Headers are the FINAL response's, with the certificate verified.
+# -join keeps this working on both PowerShell 7 (string[]) and 5.1 (string).
+$response = Invoke-WebRequest $args[0] -UseBasicParsing
+$hsts = ($response.Headers["Strict-Transport-Security"] -join ', ')
+
+# the value may be quoted, and max-age=0 DELETES the policy rather than weakening it
+if ($hsts -match 'max-age\s*=\s*"?(\d+)"?' -and [int]$Matches[1] -gt 0) {
+    Write-Output "HSTS supported: $hsts"
+} else {
+    Write-Output "HSTS not supported"
+    $response.Headers
+}
+```
+
+</TabItem>
+
+</Tabs>
+
+## Agentic
+
+<Tabs label="Agentic tooling">
+
+<TabItem label="Claude Code">
+
+```
+wget https://tokyoneon.github.io/skills/hsts-audit/SKILL.md -P .claude/skills/hsts-audit/
+```
+
+<Code code={hstsAuditSkill} lang="text" />
+
+</TabItem>
+
+</Tabs>

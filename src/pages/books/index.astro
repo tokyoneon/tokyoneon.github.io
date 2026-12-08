@@ -1,0 +1,26 @@
+---
+import { BOOKS_CONFIG } from '~/config'
+import Layout from '~/layouts/Layout.astro'
+import BookTimeline from '~/components/books/BookTimeline.astro'
+import PageTitle from '~/components/base/PageTitle.astro'
+import { BooksList } from '~/lib/books'
+
+const { title, description, introduce } = BOOKS_CONFIG
+---
+
+<Layout {title} {description} disableViewTransition>
+  <div class="relative z-[1] py-8 pb-10 px-6 sm:px-8">
+    <PageTitle {title} {introduce} />
+    <div class="mt-12">
+      {
+        BooksList.length > 0 ? (
+          <BookTimeline books={BooksList} />
+        ) : (
+          <div class="text-muted-foreground mb-4">
+            <p class="text-sm">Nothing on the shelf yet — check back soon.</p>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</Layout>

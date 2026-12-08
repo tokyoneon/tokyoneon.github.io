@@ -1,0 +1,49 @@
+---
+import type { BookEntry } from '~/types'
+import { cn } from '~/lib/utils'
+import { resolveCovers } from '~/lib/books'
+import BookCoverStack from './BookCoverStack'
+import TimelineIcon from './TimelineIcon.astro'
+
+interface Props {
+  books: BookEntry[]
+  class?: string
+}
+
+const { books, class: className } = Astro.props
+
+const entries = await Promise.all(books.map(async (book) => ({ ...book, covers: await resolveCovers(book.covers) })))
+---
+
+<div class={cn(className)}>
+  {
+    entries.map((book, index) => (
+      <div class="timeline-item relative group/item opacity-0 animate-slide-down" style={`animation-delay: ${index * 0.1}s`}>
+        <div class="flex gap-x-3">
+          <div class="relative last:after:hidden after:absolute after:top-7 after:bottom-0 after:start-3.5 after:w-px after:-translate-x-[0.5px] after:bg-zinc-200/50 dark:after:bg-zinc-700/50">
+            <div class="relative z-10 size-7 flex justify-center items-center">
+              <TimelineIcon icon={book.icon} index={index} />
+            </div>
+          </div>
+          <div class="grow pt-0.5 pb-8 relative">
+            <h2 class="mt-0.5 sm:mt-0 font-sans text-md font-normal!">
+              <span class="font-semibold">{book.title}</span>
+            </h2>
+            {book.author && <p class="mt-0.5 text-xs text-muted-foreground">by {book.author}</p>}
+            <p class="mt-0.5 sm:mt-1 text-sm text-muted-foreground">
+              {book.description && (
+                <span>
+                  {book.description}
+                  <br />
+                </span>
+              )}
+            </p>
+            <div class="mt-4 py-2 sm:py-4">
+              <BookCoverStack covers={book.covers} title={book.title} author={book.author} description={book.description} client:visible />
+            </div>
+          </div>
+        </div>
+      </div>
+    ))
+  }
+</div>

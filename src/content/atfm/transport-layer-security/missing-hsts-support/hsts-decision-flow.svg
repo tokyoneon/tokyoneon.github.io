@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 700" width="100%" height="auto" style="max-width: 60rem; display: block; margin-inline: auto;" role="img" aria-labelledby="hstsFlowTitle hstsFlowDesc">
+  <title id="hstsFlowTitle">HSTS grading decision flow</title>
+  <desc id="hstsFlowDesc">A flow chart grading a Strict-Transport-Security header. If the header is absent from the final HTTPS response, the result is FAIL, no HSTS. If max-age equals 0, the result is FAIL, the policy is deleted from the browser. If max-age is under 31536000 seconds (one year), the result is WEAK, the browser forgets the policy sooner. If includeSubDomains is absent, the result is INCOMPLETE, leaving the parent domain open to cookie injection via subdomains. If preload is absent, the result is INCOMPLETE, the first visit is unprotected. If max-age is under 63072000 seconds (two years), the result is BASELINE, meeting the one-year floor but below OWASP guidance. Otherwise the result is PASS, meeting OWASP guidance.</desc>
+
+  <defs>
+    <marker id="hstsArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" fill-opacity="0.55" />
+    </marker>
+  </defs>
+
+  <g font-size="13" text-anchor="middle" fill="currentColor">
+
+    <!-- decision spine -->
+    <g stroke="currentColor" stroke-opacity="0.35" fill="none">
+      <rect x="40" y="30" width="320" height="52" rx="4" />
+      <rect x="40" y="130" width="320" height="52" rx="4" />
+      <rect x="40" y="230" width="320" height="52" rx="4" />
+      <rect x="40" y="330" width="320" height="52" rx="4" />
+      <rect x="40" y="430" width="320" height="52" rx="4" />
+      <rect x="40" y="530" width="320" height="52" rx="4" />
+    </g>
+
+    <text x="200" y="51">Strict-Transport-Security present</text>
+    <text x="200" y="69">on the final HTTPS response?</text>
+    <text x="200" y="161"><tspan font-family="ui-monospace, monospace">max-age</tspan> = 0?</text>
+    <text x="200" y="261"><tspan font-family="ui-monospace, monospace">max-age</tspan> &lt; 31536000 (one year)?</text>
+    <text x="200" y="361"><tspan font-family="ui-monospace, monospace">includeSubDomains</tspan> present?</text>
+    <text x="200" y="461"><tspan font-family="ui-monospace, monospace">preload</tspan> present?</text>
+    <text x="200" y="561"><tspan font-family="ui-monospace, monospace">max-age</tspan> &lt; 63072000 (two years)?</text>
+
+    <!-- outcomes -->
+    <g stroke-opacity="0.55" fill-opacity="0.12">
+      <rect x="470" y="34" width="270" height="44" rx="4" stroke="#dc2626" fill="#dc2626" />
+      <rect x="470" y="134" width="270" height="44" rx="4" stroke="#dc2626" fill="#dc2626" />
+      <rect x="470" y="234" width="270" height="44" rx="4" stroke="#ea580c" fill="#ea580c" />
+      <rect x="470" y="334" width="270" height="44" rx="4" stroke="#eab308" fill="#eab308" />
+      <rect x="470" y="434" width="270" height="44" rx="4" stroke="#eab308" fill="#eab308" />
+      <rect x="470" y="534" width="270" height="44" rx="4" stroke="#0284c7" fill="#0284c7" />
+      <rect x="65" y="630" width="270" height="44" rx="4" stroke="#16a34a" fill="#16a34a" />
+    </g>
+
+    <text x="605" y="52" font-weight="600">FAIL</text>
+    <text x="605" y="69" font-size="11.5" fill-opacity="0.85">no HSTS</text>
+    <text x="605" y="152" font-weight="600">FAIL</text>
+    <text x="605" y="169" font-size="11.5" fill-opacity="0.85">policy deleted from the browser</text>
+    <text x="605" y="252" font-weight="600">WEAK</text>
+    <text x="605" y="269" font-size="11.5" fill-opacity="0.85">browser forgets the policy sooner</text>
+    <text x="605" y="352" font-weight="600">INCOMPLETE</text>
+    <text x="605" y="369" font-size="11.5" fill-opacity="0.85">cookie injection via subdomains</text>
+    <text x="605" y="452" font-weight="600">INCOMPLETE</text>
+    <text x="605" y="469" font-size="11.5" fill-opacity="0.85">first visit unprotected</text>
+    <text x="605" y="552" font-weight="600">BASELINE</text>
+    <text x="605" y="569" font-size="11.5" fill-opacity="0.85">below OWASP's two years</text>
+    <text x="200" y="648" font-weight="600">PASS</text>
+    <text x="200" y="665" font-size="11.5" fill-opacity="0.85">meets OWASP guidance</text>
+
+
+    <!-- arrows -->
+    <g stroke="currentColor" stroke-opacity="0.55" fill="none" marker-end="url(#hstsArrow)">
+      <path d="M 360 56 H 462" />
+      <path d="M 360 156 H 462" />
+      <path d="M 360 256 H 462" />
+      <path d="M 360 356 H 462" />
+      <path d="M 360 456 H 462" />
+      <path d="M 360 556 H 462" />
+      <path d="M 200 82 V 122" />
+      <path d="M 200 182 V 222" />
+      <path d="M 200 282 V 322" />
+      <path d="M 200 382 V 422" />
+      <path d="M 200 482 V 522" />
+      <path d="M 200 582 V 622" />
+    </g>
+
+    <g font-size="11" fill-opacity="0.7">
+      <text x="411" y="49">no</text>
+      <text x="411" y="149">yes</text>
+      <text x="411" y="249">yes</text>
+      <text x="411" y="349">no</text>
+      <text x="411" y="449">no</text>
+      <text x="411" y="549">yes</text>
+      <text x="214" y="110" text-anchor="start">yes</text>
+      <text x="214" y="210" text-anchor="start">no</text>
+      <text x="214" y="310" text-anchor="start">no</text>
+      <text x="214" y="410" text-anchor="start">yes</text>
+      <text x="214" y="510" text-anchor="start">yes</text>
+      <text x="214" y="610" text-anchor="start">no</text>
+    </g>
+  </g>
+</svg>

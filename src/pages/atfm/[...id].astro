@@ -1,0 +1,38 @@
+---
+
+import Layout from '~/layouts/Layout.astro'
+import DocLayout from '~/components/atfm/DocLayout.astro'
+import AtfmNav from '~/components/atfm/AtfmNav.astro'
+import AtfmNavMobile from '~/components/atfm/AtfmNavMobile.astro'
+import SectionIndex from '~/components/atfm/SectionIndex.astro'
+import { SITE } from '~/config'
+import { render } from 'astro:content'
+import { getAllAtfm } from '~/lib/data'
+import { getAtfmSectionChildren, isAtfmSection } from '~/lib/atfm'
+
+export async function getStaticPaths() {
+  const entries = await getAllAtfm()
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }))
+}
+
+const { entry } = Astro.props
+const { data: frontmatter } = entry
+const { Content } = await render(entry)
+
+const isSection = isAtfmSection(entry.id)
+const children = isSection ? await getAtfmSectionChildren(entry.id) : []
+---
+
+<Layout title={frontmatter.title} description={frontmatter.description || frontmatter.title} image={SITE.ogImage}>
+  <AtfmNavMobile currentId={entry.id} />
+  <div class="relative flex flex-col justify-between h-fit z-[1]">
+    <DocLayout {frontmatter}>
+      <Content />
+      {isSection && <SectionIndex pages={children} title={frontmatter.title} />}
+    </DocLayout>
+  </div>
+  <AtfmNav currentId={entry.id} />
+</Layout>

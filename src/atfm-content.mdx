@@ -1,0 +1,45 @@
+import Tabs from '~/components/atfm/Tabs.astro'
+import TabItem from '~/components/atfm/TabItem.astro'
+import Steps from '~/components/atfm/Steps.astro'
+
+> [!warning]
+> The ATFM project is under heavy construction with only **[HSTS](/atfm/transport-layer-security/missing-hsts-support)** available to the public.
+
+The **Application Testing Field Manual (ATFM)** is designed as a concise, quick-reference guide, focusing on web application security testing methodologies.
+
+- **Audience**:
+  - Penetration testers
+  - Application security engineers
+  - Bug bounty hunters
+- **Style**:
+  - Minimal explanations; assumes the operator possesses prerequisite knowledge
+  - Favors quick syntax references and techniques
+  - Organized to align with OWASP's WSTG
+
+## Navigation & Usage
+
+The ATFM **parent** categories include specific guidance and resources relevant to their child pages.
+
+The ATFM **child** pages follow a standardized format and target specific findings. The child pages include Discussion, Risk, and Impact statements written for CISOs and executives. These sections provide a brief overview of the subject matter, related RFCs, and guidance.
+
+```
+ATFM
+├── Reconnaissance
+├── Authentication                          ← parent
+│   └── Weak Application Password Policy    ← child
+├── Authorization                           ← parent
+│   └── Weak Authorization Token Entropy    ← child
+└── Session Management
+```
+
+The **Testing Procedure** section is written for operators and reserved for identifying and exploiting the finding (i.e., _How to Test_), including a clear Objective statement for the operator with several different testing methods.
+
+The **Automation** section is reserved for scripting opportunities using popular languages:
+  - Python
+  - Bash
+  - PowerShell
+  - Golang
+
+The **Agentic** section is reserved for agentic software opportunities using Claude Code and Codex CLI.
+
+---

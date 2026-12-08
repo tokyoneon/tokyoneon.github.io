@@ -1,0 +1,40 @@
+---
+import Badge from '~/components/posts/base/Badge.astro'
+import type { CardProps } from './List.astro'
+
+interface Props extends CardProps {}
+
+const { post, base, class: className, style }: Props = Astro.props
+const linkBase = base ?? (post.collection === 'archive' ? '/archive' : '/blog')
+---
+
+<div class:list={['group relative block py-6 border-b border-border/60 last:border-none', className]} {style}>
+  <article class="relative z-1 flex flex-col gap-2 transform transition-transform duration-300 group-hover:translate-x-4">
+    <a href={`${linkBase}/${post.id}`} class="block">
+      <div class="text-base font-semibold text-foreground leading-tight group-hover:text-primary transition-colors line-clamp-2">
+        {post.data.title}
+      </div>
+      {post.data.description && <p class="mt-1 text-sm text-muted-foreground/90 leading-5 line-clamp-2">{post.data.description}</p>}
+    </a>
+
+    {
+      post.data.tags && post.data.tags.length > 0 && (
+        <div class="flex flex-wrap gap-1.5">
+          {post.data.tags.slice(0, 5).map((tag) => (
+            <Badge type="tag" content={tag} />
+          ))}
+          {post.data.tags.length > 5 && <span class="text-xs text-muted-foreground/60">+{post.data.tags.length - 5} more</span>}
+        </div>
+      )
+    }
+  </article>
+
+  {
+    post.data.recommend && (
+      <span class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 -translate-x-4 size-16 sm:size-20 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-primary/10 dark:text-primary/20 icon-[solar--star-rainbow-bold-duotone]" />
+    )
+  }
+
+  <div class="absolute left-0 top-0 h-full w-0.5 sm:w-1 scale-y-0 bg-accent/80 transition-transform duration-300 group-hover:scale-y-100">
+  </div>
+</div>

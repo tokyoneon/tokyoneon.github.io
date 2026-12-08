@@ -1,0 +1,102 @@
+# NOTICE — Licensing and Attribution
+
+This repository contains material under **two different licenses**:
+
+| What                                    | License                          | File             |
+| --------------------------------------- | -------------------------------- | ---------------- |
+| Source code (theme + customizations)    | MIT                              | `LICENSE-Dnzzk2` |
+| Everything written or made by Tokyoneon | CC BY-NC-SA 4.0 — **no commercial use** | `LICENSE`   |
+
+The site code is free to reuse. **The writing, images and research are not free
+to reuse commercially.** If you only want the theme, take the code and delete
+the content directories listed in section 2.
+
+---
+
+## 1. Source code — MIT
+
+Copyright (c) 2025 Dnzzk2 — original "Litos" Astro theme
+(<https://github.com/Dnzzk2/Litos>)
+Copyright (c) 2026 Tokyoneon — modifications and additions
+
+Both the upstream theme and Tokyoneon's changes to it are released under the
+MIT License in **`LICENSE-Dnzzk2`**. That file is the complete MIT text and
+must be retained in any copy or substantial portion of the code.
+
+Covered directories and files:
+
+- `src/components/`, `src/layouts/`, `src/pages/`, `src/styles/`, `src/stores/`
+- `src/lib/` — helpers (`data.ts`, `feed.ts`, `github.ts`, `utils.ts`, `atfm.ts`, and
+  the code in `books.ts`; the reading-list *entries* in that file are content — see §2)
+- `src/config.ts`, `src/content.config.ts`, `src/types.ts`, `src/env.d.ts`
+- `plugins/`, `astro.config.ts`, `ec.config.mjs`, `tsconfig.json`, `package.json`
+- `public/js/`, `public/rss/`, `.github/workflows/`
+
+Exception: the five fabricated "verbose error" dumps in the `DUMPS[]` array of
+`src/pages/404.astro` are original writing by Tokyoneon and fall under §2, even
+though they live inside a code file.
+
+## 2. Original content — © 2026 Tokyoneon — CC BY-NC-SA 4.0
+
+All original text, screenshots, diagrams, recordings and research below are
+**© Tokyoneon, all rights reserved except as granted by the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International license** whose full
+legal code is in **`LICENSE`** (<https://creativecommons.org/licenses/by-nc-sa/4.0/>).
+The CC legal code does not name a rights holder; this NOTICE identifies it.
+
+Covered directories and files:
+
+- `src/content/posts/**` — blog write-ups and their co-located images
+- `src/content/Archive/**` — reproductions of the author's Null Byte / WonderHowTo
+  articles and their images
+- `src/content/atfm/**` — the Application Testing Field Manual
+- `src/content/projects/**` — project write-ups
+- `src/about-content.md` — About page text
+- `src/atfm-content.mdx` — Field Manual landing page text
+- `src/lib/books.ts` — the `BooksList` reading-list entries (titles, notes, ordering)
+- `src/assets/tokyoneon.jpg` — author photograph
+- `src/assets/projects/**` — project imagery
+- `public/img/**` — animated GIFs used in posts (kept unoptimized so they animate)
+- `src/assets/laptop.jpeg` — About page banner
+- `public/og-image.webp`, `public/favicon.ico`, `public/favicon.svg` — site marks
+- the `DUMPS[]` array in `src/pages/404.astro` (see §1)
+
+You may share and adapt this material **only** if you:
+
+1. **Attribute** — credit "Tokyoneon", link back to <https://tokyoneon.github.io/>
+   and to the CC BY-NC-SA 4.0 license, and state whether you changed anything.
+2. **Do not use it commercially** — no republishing on ad-supported or paywalled
+   sites, no paid training material or courses, no inclusion in a commercial
+   product, service or dataset.
+3. **ShareAlike** — distribute any adaptation under CC BY-NC-SA 4.0 as well.
+
+Removing bylines, or reposting these articles as your own work, is not
+permitted under any reading of this license. For commercial licensing or any
+use outside these terms, ask first — contact details are on
+<https://tokyoneon.github.io/about>.
+
+## 3. Third-party material — neither license applies
+
+- `public/fonts/` — Geist, Geist Mono and Lexend are
+  redistributed under their own upstream licenses; see each font's project.
+- `src/assets/books/*/cover.*` — book cover artwork is © its respective
+  publishers, reproduced only to identify the books being discussed.
+- `src/assets/readme/` — the Litos logo and screenshot belong to the upstream
+  theme project.
+- Trademarks, logos and product names appearing in write-ups belong to their
+  respective owners.
+
+## 4. If you fork this repository
+
+1. Keep `LICENSE-Dnzzk2` — MIT requires it.
+2. **Delete or replace `src/content/`, `src/about-content.md`,
+   `src/atfm-content.mdx`, the `BooksList` entries in `src/lib/books.ts`, and the
+   author imagery in `src/assets/` and `public/`.** Shipping them is a
+   redistribution of CC BY-NC-SA 4.0 material and triggers all three conditions
+   in §2 — including the ban on commercial use.
+3. Replace the identity in `src/config.ts` (`SITE.title`, `SITE.author`,
+   `SITE.website`) and `GITHUB_CONFIG.GITHUB_USERNAME` with your own.
+4. Once the content is gone, what remains is MIT and yours to use commercially.
+
+Anything not listed above: treat text and imagery authored by Tokyoneon as §2
+content, and everything else as §1 code.

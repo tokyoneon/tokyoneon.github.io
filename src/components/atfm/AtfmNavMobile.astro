@@ -1,0 +1,44 @@
+---
+
+import AtfmNavTree from './AtfmNavTree.astro'
+import { getAtfmTree } from '~/lib/atfm'
+
+interface Props {
+  currentId?: string
+}
+
+const { currentId } = Astro.props
+const tree = await getAtfmTree()
+
+const activeSectionId = currentId?.split('/')[0]
+const activeSection = tree.find((section) => section.id === activeSectionId)
+const label = activeSection?.title ?? 'Field Manual'
+---
+
+<details class="atfm-nav-mobile 2xl:hidden sticky top-16 z-30 group">
+  <summary
+    class="flex w-full cursor-pointer items-center justify-between bg-background/95 backdrop-blur-sm border-b border-border/60 px-6 sm:px-8 py-3 select-none"
+  >
+    <div class="flex gap-4 items-center min-w-0 flex-1">
+      <span class="icon-[fluent--book-open-20-filled] w-4 h-4 shrink-0 text-primary/70"></span>
+      <span class="text-sm font-medium text-foreground/80 truncate">{label}</span>
+    </div>
+    <span
+      class="icon-[ph--caret-down] w-4 h-4 shrink-0 text-primary/70 transition-transform duration-200 group-open:rotate-180"
+      aria-hidden="true"></span>
+  </summary>
+  <div class="bg-background/98 backdrop-blur-sm border-b border-border/30 max-h-[50vh] overflow-y-auto">
+    <nav class="px-6 sm:px-8 py-3" aria-label="Field manual contents">
+      <AtfmNavTree {tree} {currentId} />
+    </nav>
+  </div>
+</details>
+
+<style>
+  .atfm-nav-mobile > summary {
+    list-style: none;
+  }
+  .atfm-nav-mobile > summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

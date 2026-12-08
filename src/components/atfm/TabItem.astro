@@ -1,0 +1,12 @@
+---
+
+interface Props {
+
+  label: string
+}
+
+const { label } = Astro.props
+---
+
+<Fragment set:html={`<!--atfm-tab:${encodeURIComponent(label)}-->`} />
+<slot />

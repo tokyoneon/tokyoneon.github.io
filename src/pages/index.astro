@@ -1,0 +1,52 @@
+---
+import { SITE } from '~/config.ts'
+import Layout from '~/layouts/Layout.astro'
+import SectionDivider from '~/components/base/SectionDivider.astro'
+import Prose from '~/components/posts/base/Prose.astro'
+import FeedTableOfContents from '~/components/posts/toc/FeedTableOfContents.astro'
+import { getAllPosts } from '~/lib/data'
+import { render } from 'astro:content'
+
+const posts = await getAllPosts()
+const renderedPosts = await Promise.all(
+  posts.map(async (post) => {
+    const { Content, headings } = await render(post)
+    return { post, Content, headings, anchor: `feed-${post.id}` }
+  })
+)
+
+const tocEntries = renderedPosts.map(({ headings, anchor }) => ({ anchor, headings }))
+---
+
+<Layout title="Home" description={SITE.description}>
+  <div class="relative z-[1]" data-pagefind-ignore>
+    {
+      renderedPosts.map(({ post, Content, anchor }, index) => (
+        <>
+          {index > 0 && <SectionDivider />}
+          <article id={anchor} data-feed-post class="py-8 pb-10 px-6 sm:px-8 fade-up scroll-mt-20">
+            <a href={`/blog/${post.id}`} class="group inline-block">
+              <h2 class="feed-post-title text-2xl sm:text-3xl tracking-tight font-semibold leading-tight transition-colors">
+                {post.data.title}
+              </h2>
+            </a>
+            <Prose class="mt-6">
+              <Content />
+            </Prose>
+          </article>
+        </>
+      ))
+    }
+  </div>
+  <FeedTableOfContents entries={tocEntries} class="fade-up animation-delay-150" />
+</Layout>
+
+<style>
+
+  .feed-post-title {
+    color: var(--color-link);
+  }
+  .group:hover .feed-post-title {
+    color: var(--color-link-hover);
+  }
+</style>

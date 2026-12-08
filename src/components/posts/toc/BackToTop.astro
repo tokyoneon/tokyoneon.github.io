@@ -1,0 +1,95 @@
+---
+import { cn } from '~/lib/utils'
+
+interface Props {
+  class?: string
+  id?: string
+}
+
+const { class: className, id = 'backToTopDesktop' } = Astro.props
+---
+
+<button
+  {id}
+  class={cn(
+    'group flex items-center justify-center size-9',
+    'bg-primary/4 hover:bg-primary/10',
+    'text-primary/70 hover:text-primary',
+    'transition-colors duration-200',
+    'dark:bg-primary/10 dark:hover:bg-primary/15',
+    'dark:text-primary/80 dark:hover:text-primary',
+    'cursor-pointer',
+    'opacity-0 invisible translate-y-4 transition-all duration-300 ease-out',
+    className
+  )}
+  aria-label="Back to top"
+>
+  <span class="icon-[ph--arrow-up] transition-transform duration-200 group-hover:-translate-y-0.5 size-4w"></span>
+</button>
+
+<script>
+
+  function handleScroll() {
+
+    const backToTopButtons = document.querySelectorAll('[id^="backToTop"]')
+    const footer = document.querySelector('footer')
+
+    backToTopButtons.forEach((button) => {
+
+      const isMobile = button.id === 'backToTopMobile'
+
+      let shouldShow = window.scrollY > 300
+
+      if (isMobile && footer && shouldShow) {
+        const footerTop = footer.getBoundingClientRect().top
+        const windowHeight = window.innerHeight
+
+        shouldShow = footerTop > windowHeight - 100
+      }
+
+      const buttonElement = button as HTMLElement
+      if (isMobile) {
+
+        if (shouldShow) {
+          button.classList.remove('opacity-0', 'invisible', 'translate-y-4')
+          buttonElement.style.transform = 'translateY(0)'
+          buttonElement.style.pointerEvents = 'auto'
+        } else {
+          button.classList.add('opacity-0', 'invisible')
+
+          buttonElement.style.transform = 'translateY(120px)'
+          buttonElement.style.pointerEvents = 'none'
+        }
+      } else {
+
+        if (shouldShow) {
+          button.classList.remove('opacity-0', 'invisible', 'translate-y-4')
+        } else {
+          button.classList.add('opacity-0', 'invisible', 'translate-y-4')
+        }
+      }
+    })
+  }
+
+  function setupBackToTop() {
+
+    const backToTopButtons = document.querySelectorAll('[id^="backToTop"]')
+
+    backToTopButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      })
+    })
+
+    window.addEventListener('scroll', handleScroll)
+  }
+
+  if (document.readyState !== 'loading') {
+    setupBackToTop()
+  } else {
+    document.addEventListener('DOMContentLoaded', setupBackToTop)
+  }
+
+  document.addEventListener('astro:page-load', setupBackToTop)
+</script>

@@ -1,0 +1,203 @@
+---
+import type { MarkdownHeading } from 'astro'
+import { POSTS_CONFIG } from '~/config'
+import { buildTocEntries, cn, tocIndentClass } from '~/lib/utils'
+
+interface Props {
+
+  entries: { anchor: string; headings: MarkdownHeading[] }[]
+  class?: string
+}
+
+const { entries, class: className } = Astro.props
+
+const feed = entries.map((entry) => ({ ...entry, toc: buildTocEntries(entry.headings) })).filter((entry) => entry.toc.length > 0)
+---
+
+<div
+  class={cn(
+    'hidden 2xl:block fixed top-30 right-[calc(50%_-_var(--layout-half-width))] translate-x-full w-[clamp(12rem,18vw,18rem)]',
+    className
+  )}
+  data-feed-toc-root
+>
+  <nav class="p-4">
+    <h3 class="font-sans text-sm font-medium mb-4 text-foreground/80 flex items-center gap-2 pl-2">
+      <span class="icon-[fluent--list-20-filled] w-4 h-4 opacity-85"></span>
+      {POSTS_CONFIG.tocText}
+    </h3>
+    <div class="relative h-[calc(100vh-24rem)] overflow-hidden">
+      {
+        feed.map((entry) => (
+          <ul
+            class="feed-toc-group space-y-2 absolute w-full transition-transform duration-300 will-change-transform"
+            data-feed-toc-group={entry.anchor}
+            style="content-visibility: auto;"
+          >
+            {entry.toc.map((heading) => (
+              <li
+                class={cn(
+                  heading.relativeDepth === 0 ? 'font-medium text-foreground' : 'text-foreground/60 hover:text-foreground/90',
+                  tocIndentClass(heading.relativeDepth)
+                )}
+              >
+                <a
+                  href={`#${heading.slug}`}
+                  data-feed-heading-link
+                  class={cn(
+                    'group toc-link flex items-center text-sm min-h-[1.75rem] w-full overflow-hidden relative',
+                    'bg-gradient-to-r to-transparent'
+                  )}
+                >
+                  <span class="toc-num font-mono flex items-center px-2 text-xs min-w-[2rem]">
+                    {heading.order !== null ? heading.order.toString().padStart(2, '0') : ''}
+                  </span>
+                  <span class="toc-text leading-[1.75rem] truncate pr-2" title={heading.text}>
+                    {heading.text}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </nav>
+</div>
+
+<style>
+
+  .feed-toc-group:not([data-active]) {
+    display: none;
+  }
+
+  [data-feed-toc-root]:not([data-has-active]) nav {
+    display: none;
+  }
+
+  .toc-link:hover,
+  .toc-link[data-active] {
+    --tw-gradient-from: var(--toc-active-wash);
+    background-image: linear-gradient(to right, var(--toc-active-wash), transparent);
+  }
+
+  .toc-num {
+    color: hsl(var(--primary) / 0.5);
+    transition: color 0.2s ease;
+  }
+  .toc-text {
+    transition: color 0.2s ease;
+  }
+
+  .toc-link:hover .toc-num,
+  .toc-link[data-active] .toc-num,
+  .toc-link:hover .toc-text,
+  .toc-link[data-active] .toc-text {
+    color: var(--toc-active);
+  }
+</style>
+
+<script>
+
+  const PROBE_RATIO = 0.33
+
+  function initFeedToc() {
+    const root = document.querySelector('[data-feed-toc-root]') as HTMLElement | null
+    if (!root) return
+
+    const articles = Array.from(document.querySelectorAll('[data-feed-post]')) as HTMLElement[]
+    const groups = new Map<string, HTMLElement>()
+    root.querySelectorAll('[data-feed-toc-group]').forEach((ul) => {
+      const id = (ul as HTMLElement).dataset.feedTocGroup
+      if (id) groups.set(id, ul as HTMLElement)
+    })
+    if (!articles.length || !groups.size) return
+
+    let activePost: string | null = null
+    let activeHeading: string | null = null
+    let activeGroup: HTMLElement | null = null
+    let frame: number | null = null
+
+    function centerActive(el: HTMLElement) {
+      if (!activeGroup) return
+      const container = activeGroup.parentElement as HTMLElement
+
+      if (activeGroup.offsetHeight <= container.offsetHeight) {
+        activeGroup.style.transform = 'translateY(0)'
+        return
+      }
+      let target = el.offsetTop - container.offsetHeight / 2 + el.offsetHeight / 2
+      target = Math.max(0, Math.min(target, activeGroup.offsetHeight - container.offsetHeight))
+      activeGroup.style.transform = `translateY(-${target}px)`
+    }
+
+    function update() {
+      frame = null
+      const probe = window.innerHeight * PROBE_RATIO
+
+      let current = articles[0]
+      for (const article of articles) {
+        if (article.getBoundingClientRect().top <= probe) current = article
+        else break
+      }
+      if (!current?.id) return
+
+      if (current.id !== activePost) {
+        activePost = current.id
+        activeGroup = groups.get(current.id) ?? null
+
+        groups.forEach((ul, key) => {
+          if (key === activePost) ul.setAttribute('data-active', '')
+          else ul.removeAttribute('data-active')
+        })
+
+        if (activeGroup) root!.setAttribute('data-has-active', '')
+        else root!.removeAttribute('data-has-active')
+
+        activeHeading = null
+        root!.querySelectorAll('[data-feed-heading-link][data-active]').forEach((link) => link.removeAttribute('data-active'))
+        if (activeGroup) activeGroup.style.transform = 'translateY(0)'
+      }
+
+      if (!activeGroup) return
+
+      const headings = Array.from(current.querySelectorAll('h1[id], h2[id], h3[id], h4[id]')) as HTMLElement[]
+      let currentHeading: string | null = null
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= probe) currentHeading = heading.id
+        else break
+      }
+
+      if (currentHeading !== activeHeading) {
+        activeHeading = currentHeading
+        activeGroup.querySelectorAll('[data-feed-heading-link]').forEach((link) => {
+          if (currentHeading && link.getAttribute('href') === `#${currentHeading}`) {
+            link.setAttribute('data-active', '')
+            centerActive(link as HTMLElement)
+          } else {
+            link.removeAttribute('data-active')
+          }
+        })
+      }
+    }
+
+    function schedule() {
+      if (frame === null) frame = window.requestAnimationFrame(update)
+    }
+
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    update()
+
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      if (frame !== null) window.cancelAnimationFrame(frame)
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const cleanup = initFeedToc()
+    document.addEventListener('astro:before-swap', () => cleanup?.(), { once: true })
+  })
+</script>

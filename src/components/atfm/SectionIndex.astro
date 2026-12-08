@@ -1,0 +1,29 @@
+---
+
+import type { AtfmPage } from '~/lib/atfm'
+
+interface Props {
+  pages: AtfmPage[]
+
+  title: string
+}
+
+const { pages, title } = Astro.props
+---
+
+<h2 id="in-this-section">In This Section</h2>
+
+{
+  pages.length === 0 ? (
+    <p class="text-muted-foreground italic">No {title} pages have been published yet.</p>
+  ) : (
+    <ul class="atfm-section-index">
+      {pages.map((page) => (
+        <li>
+          <a href={page.href}>{page.title}</a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
