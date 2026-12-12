@@ -1,0 +1,164 @@
+---
+import { HEADER_LINKS } from '~/config'
+import ThemeToggle from '~/components/theme/ThemeToggle'
+import SectionDivider from '~/components/base/SectionDivider.astro'
+import HeaderLink from '~/components/base/HeaderLink.astro'
+import SearchSwitch from '~/components/base/SearchSwitch.astro'
+---
+
+<div class="sticky top-0 z-40 bg-background/80 backdrop-blur-md">
+<header>
+  <div class="mx-auto global-layout-width flex justify-between gap-2 px-6 sm:px-8 py-4 lg:px-8">
+
+    <div class="flex gap-3 sm:gap-6 items-center min-w-0">
+      <a href="/blog/" class="logo-glitch shrink-0 pointer-events-auto select-none" transition:persist>
+        <img src="/favicon.ico" width="32" height="32" alt="Logo" class="logo-glitch__img w-8 h-8 dark:invert" loading="eager" />
+        <span class="logo-glitch__layer logo-glitch__layer--r w-8 h-8" aria-hidden="true"></span>
+        <span class="logo-glitch__layer logo-glitch__layer--m w-8 h-8" aria-hidden="true"></span>
+        <span class="logo-glitch__layer logo-glitch__layer--b w-8 h-8" aria-hidden="true"></span>
+      </a>
+      <div class="nav-scroll flex gap-1 min-w-0 overflow-x-auto no-scrollbar">
+        {
+          HEADER_LINKS.map((link) => (
+            <HeaderLink href={link.url} label={link.name} background class="shrink-0 whitespace-nowrap" />
+          ))
+        }
+      </div>
+    </div>
+    <div class="flex gap-2 items-center shrink-0" transition:persist="header-theme-toggle">
+      <SearchSwitch />
+      <a
+        href="/atom.xml"
+        target="_blank"
+        class="inline-flex items-center hover:scale-105 size-5 origin-center"
+        aria-label="RSS Feed"
+        title="RSS Feed"
+      >
+        <span class="icon-[material-symbols--rss-feed] size-5"></span>
+      </a>
+      <ThemeToggle client:load />
+    </div>
+  </div>
+  <div class="relative global-layout-width mx-auto pointer-events-none">
+    <div aria-hidden="true" class="absolute inset-x-0 -top-14 bottom-0 mx-auto global-layout-width">
+      <div class="to-(--color-border)/50 absolute bottom-0 left-0 top-0 w-px bg-gradient-to-b from-transparent to-75%"></div>
+      <div class="to-(--color-border)/50 absolute bottom-0 right-0 top-0 w-px bg-gradient-to-b from-transparent to-75%"></div>
+    </div>
+  </div>
+</header>
+
+<SectionDivider className="border-t-border dark:border-t-border/50" />
+</div>
+
+<style>
+
+  .nav-scroll {
+    overscroll-behavior-x: contain;
+  }
+
+  .logo-glitch {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+  }
+  .logo-glitch__img {
+    display: block;
+    will-change: transform, opacity;
+  }
+
+  .logo-glitch__layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    will-change: clip-path, transform;
+  }
+  .logo-glitch__layer--r { background: #ff1f4b; }
+  .logo-glitch__layer--m { background: #e21ce0; }
+  .logo-glitch__layer--b { background: #16c7c7; }
+
+  @media (hover: hover) {
+    .logo-glitch:hover {
+      animation: logo-glitch-aberr 4.8s steps(1, end) infinite;
+    }
+    .logo-glitch:hover .logo-glitch__img {
+      animation: logo-glitch-img 4.8s steps(1, end) infinite;
+    }
+    .logo-glitch:hover .logo-glitch__layer--r {
+      animation: logo-glitch-r 4.8s steps(1, end) infinite;
+    }
+    .logo-glitch:hover .logo-glitch__layer--m {
+      animation: logo-glitch-m 4.8s steps(1, end) infinite;
+    }
+    .logo-glitch:hover .logo-glitch__layer--b {
+      animation: logo-glitch-b 4.8s steps(1, end) infinite;
+    }
+  }
+
+  @keyframes logo-glitch-aberr {
+    0% { filter: drop-shadow(2px 0 rgba(255, 20, 60, 0.6)) drop-shadow(-2px 0 rgba(0, 200, 255, 0.6)); }
+    2% { filter: drop-shadow(-2px 0 rgba(255, 20, 60, 0.6)) drop-shadow(2px 0 rgba(0, 200, 255, 0.6)); }
+    6% { filter: drop-shadow(2px 0 rgba(255, 20, 60, 0.55)) drop-shadow(-2px 0 rgba(0, 200, 255, 0.55)); }
+    9%, 49% { filter: none; }
+    50% { filter: drop-shadow(2px 0 rgba(255, 20, 60, 0.55)) drop-shadow(-2px 0 rgba(0, 200, 255, 0.55)); }
+    52% { filter: drop-shadow(-2px 0 rgba(255, 20, 60, 0.55)) drop-shadow(2px 0 rgba(0, 200, 255, 0.55)); }
+    54%, 100% { filter: none; }
+  }
+
+  @keyframes logo-glitch-img {
+    0% { opacity: 0.15; transform: translate(-1px, 0) skewX(-6deg); }
+    2% { opacity: 1; transform: translate(1px, 0) skewX(4deg); }
+    4% { opacity: 0.4; transform: translate(0, 0) skewX(-3deg); }
+    6% { opacity: 1; transform: translate(0, 0) skewX(-2deg); }
+    9%, 49% { opacity: 1; transform: translate(0, 0) skewX(0deg); }
+    50% { opacity: 0.2; transform: translate(1px, 0) skewX(3deg); }
+    52% { opacity: 1; transform: translate(0, 0) skewX(-1deg); }
+    54%, 100% { opacity: 1; transform: translate(0, 0) skewX(0deg); }
+  }
+
+  @keyframes logo-glitch-r {
+    0% { opacity: 0.92; clip-path: polygon(0 0, 100% 0, 80% 40%, 20% 40%); transform: translateX(-3px); }
+    2% { opacity: 0.92; clip-path: polygon(0 0, 100% 0, 85% 30%, 15% 30%); transform: translateX(2px); }
+    4% { opacity: 0.88; clip-path: polygon(6% 12%, 94% 12%, 76% 48%, 24% 48%); transform: translateX(-2px); }
+    6% { opacity: 0.88; clip-path: polygon(0 0, 100% 0, 81% 38%, 19% 38%); transform: translateX(0); }
+    9%, 49% { opacity: 0; }
+    50% { opacity: 0.88; clip-path: polygon(0 0, 100% 0, 79% 42%, 21% 42%); transform: translateX(3px); }
+    52% { opacity: 0.88; clip-path: polygon(4% 8%, 96% 8%, 80% 40%, 20% 40%); transform: translateX(-2px); }
+    54%, 100% { opacity: 0; }
+  }
+
+  @keyframes logo-glitch-m {
+    0% { opacity: 0.92; clip-path: polygon(19% 38%, 81% 38%, 65% 70%, 35% 70%); transform: translateX(4px); }
+    2% { opacity: 0.92; clip-path: polygon(13% 26%, 87% 26%, 71% 58%, 29% 58%); transform: translateX(-3px); }
+    4% { opacity: 0.88; clip-path: polygon(25% 50%, 75% 50%, 61% 78%, 39% 78%); transform: translateX(3px); }
+    6% { opacity: 0.88; clip-path: polygon(17% 34%, 83% 34%, 67% 66%, 33% 66%); transform: translateX(-1px); }
+    9%, 49% { opacity: 0; }
+    50% { opacity: 0.88; clip-path: polygon(21% 42%, 79% 42%, 65% 70%, 35% 70%); transform: translateX(-4px); }
+    52% { opacity: 0.88; clip-path: polygon(15% 30%, 85% 30%, 68% 62%, 32% 62%); transform: translateX(2px); }
+    54%, 100% { opacity: 0; }
+  }
+
+  @keyframes logo-glitch-b {
+    0% { opacity: 0.92; clip-path: polygon(35% 70%, 65% 70%, 50% 100%, 50% 100%); transform: translateX(3px); }
+    2% { opacity: 0.92; clip-path: polygon(29% 58%, 71% 58%, 50% 100%, 50% 100%); transform: translateX(-2px); }
+    4% { opacity: 0.88; clip-path: polygon(36% 72%, 64% 72%, 50% 100%, 50% 100%); transform: translateX(2px); }
+    6% { opacity: 0.88; clip-path: polygon(33% 66%, 67% 66%, 50% 100%, 50% 100%); transform: translateX(0); }
+    9%, 49% { opacity: 0; }
+    50% { opacity: 0.88; clip-path: polygon(36% 72%, 64% 72%, 50% 100%, 50% 100%); transform: translateX(-2px); }
+    52% { opacity: 0.88; clip-path: polygon(30% 60%, 70% 60%, 50% 100%, 50% 100%); transform: translateX(2px); }
+    54%, 100% { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-glitch:hover,
+    .logo-glitch:hover .logo-glitch__img,
+    .logo-glitch:hover .logo-glitch__layer--r,
+    .logo-glitch:hover .logo-glitch__layer--m,
+    .logo-glitch:hover .logo-glitch__layer--b {
+      animation: none;
+    }
+    .logo-glitch:hover .logo-glitch__layer--r { opacity: 0.88; clip-path: polygon(0 0, 100% 0, 81% 38%, 19% 38%); transform: translateX(-2px); }
+    .logo-glitch:hover .logo-glitch__layer--m { opacity: 0.88; clip-path: polygon(19% 38%, 81% 38%, 67% 66%, 33% 66%); transform: translateX(3px); }
+    .logo-glitch:hover .logo-glitch__layer--b { opacity: 0.88; clip-path: polygon(33% 66%, 67% 66%, 50% 100%, 50% 100%); transform: translateX(-2px); }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import type { MarkdownHeading } from 'astro'
+import TableOfContents from './TableOfContents.astro'
+import BackButton from './BackButton.astro'
+import BackToTop from './BackToTop.astro'
+
+interface Props {
+  post: CollectionEntry<'posts'>
+  posts: CollectionEntry<'posts'>[]
+  headings: MarkdownHeading[]
+  base?: string
+  backLabel?: string
+}
+
+const { post, posts, headings, base = '/blog', backLabel } = Astro.props
+const hasHeadings = headings.length > 0
+---
+
+{hasHeadings && <TableOfContents headings={headings} class="hidden 2xl:block fade-up animation-delay-150" />}
+
+<div class="hidden 2xl:flex fixed bottom-24 right-[calc(50%_-_var(--layout-half-width))] translate-x-full p-4">
+  <div class="flex items-center gap-2">
+    <BackButton {post} {posts} {base} label={backLabel} />
+    <BackToTop id="backToTopDesktop" />
+  </div>
+</div>

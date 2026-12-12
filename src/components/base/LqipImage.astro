@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets'
+import { generateLQIPFromPath } from 'plugins/remark-lqip'
+interface Props {
+  src: any
+  alt: string
+  zoom?: boolean
+  [key: string]: any
+}
+const { src, alt, zoom = false, style, ...rest } = Astro.props
+
+let lqip: string | null = null
+
+lqip = await generateLQIPFromPath(src)
+
+const lqipStyle = lqip ? `--lqip:${lqip}` : ''
+const finalStyle = style ? `${style};${lqipStyle}` : lqipStyle
+---
+
+<Image {src} {alt} data-zoom style={finalStyle || undefined} {...rest} />

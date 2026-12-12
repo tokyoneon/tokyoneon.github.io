@@ -1,0 +1,26 @@
+---
+import Layout from '~/layouts/Layout.astro'
+import Prose from '~/components/posts/base/Prose.astro'
+import TableOfContents from '~/components/posts/toc/TableOfContents.astro'
+import TocMobile from '~/components/posts/toc/TocMobile.astro'
+import { Content as AboutContent, getHeadings } from '~/about-content.md'
+
+const title = 'About'
+const description = 'About Tokyoneon — a Senior Application Security Engineer specializing in offensive API and web application security.'
+
+const filterHeadings = getHeadings().filter((heading) => heading.slug !== 'footnote-label')
+
+const hasValidHeadings = filterHeadings.length > 1
+---
+
+<Layout {title} {description}>
+  <div class="relative z-[1]">
+    {hasValidHeadings && <TocMobile headings={filterHeadings} />}
+    <div class="py-8 pb-10 px-6 sm:px-8">
+      <Prose>
+        <AboutContent />
+      </Prose>
+    </div>
+    {hasValidHeadings && <TableOfContents headings={filterHeadings} class="hidden 2xl:block fade-up animation-delay-150" />}
+  </div>
+</Layout>

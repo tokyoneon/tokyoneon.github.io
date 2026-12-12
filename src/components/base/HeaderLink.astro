@@ -1,0 +1,119 @@
+---
+import { cn } from '~/lib/utils'
+
+type Props = {
+  href: string
+  class?: string
+  background?: boolean
+  label?: string
+  [key: string]: any
+}
+
+const { href, class: className, background, label, ...props }: Props = Astro.props
+const isActive = Astro.url.pathname.startsWith(href)
+---
+
+<a
+  {href}
+  class={cn(
+    'nav-glitch relative text-sm px-2 sm:px-4 py-2 font-medium',
+    background && 'transition-colors text-foreground/50 hover:bg-accent hover:text-foreground',
+    isActive && 'text-foreground',
+    className
+  )}
+  rel="prefetch"
+  {...props}
+>
+  {
+    label ? (
+      <span class="nav-glitch__text" data-text={label}>
+        {label}
+      </span>
+    ) : (
+      <slot />
+    )
+  }
+</a>
+
+<style>
+
+  .nav-glitch__text {
+    position: relative;
+    display: inline-block;
+    will-change: transform;
+  }
+  .nav-glitch__text::before,
+  .nav-glitch__text::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    will-change: clip-path, transform;
+  }
+
+  .nav-glitch__text::before {
+    color: rgba(0, 0, 0, 0.9);
+  }
+
+  .nav-glitch__text::after {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  @media (hover: hover) {
+    .nav-glitch:hover .nav-glitch__text {
+      animation: nav-glitch-main 2.8s linear infinite;
+    }
+    .nav-glitch:hover .nav-glitch__text::before {
+      animation: nav-glitch-dark 2.8s linear infinite;
+    }
+    .nav-glitch:hover .nav-glitch__text::after {
+      animation: nav-glitch-light 2.8s linear infinite;
+    }
+  }
+
+  @keyframes nav-glitch-main {
+
+    0% { transform: translate(0.6px, 0); }
+    3% { transform: translate(-0.6px, 0); }
+    6% { transform: translate(0.3px, 0); }
+
+    9%, 49% { transform: translate(0, 0); }
+
+    51% { transform: translate(-0.5px, 0); }
+    54% { transform: translate(0.3px, 0); }
+
+    57%, 100% { transform: translate(0, 0); }
+  }
+  @keyframes nav-glitch-dark {
+    0% { opacity: 0.85; transform: translate(-2px, 0); clip-path: inset(0 0 55% 0); }
+    3% { opacity: 0.85; transform: translate(2px, 0); clip-path: inset(50% 0 0 0); }
+    6% { opacity: 0.85; transform: translate(-1px, 0); clip-path: inset(22% 0 32% 0); }
+    9%, 49% { opacity: 0; transform: translate(0, 0); }
+    51% { opacity: 0.85; transform: translate(2px, 0); clip-path: inset(0 0 52% 0); }
+    54% { opacity: 0.85; transform: translate(-1px, 0); clip-path: inset(46% 0 0 0); }
+    57%, 100% { opacity: 0; transform: translate(0, 0); }
+  }
+  @keyframes nav-glitch-light {
+    0% { opacity: 0.85; transform: translate(2px, 0); clip-path: inset(52% 0 0 0); }
+    3% { opacity: 0.85; transform: translate(-2px, 0); clip-path: inset(0 0 50% 0); }
+    6% { opacity: 0.85; transform: translate(1px, 0); clip-path: inset(38% 0 28% 0); }
+    9%, 49% { opacity: 0; transform: translate(0, 0); }
+    51% { opacity: 0.85; transform: translate(-2px, 0); clip-path: inset(54% 0 0 0); }
+    54% { opacity: 0.85; transform: translate(1px, 0); clip-path: inset(0 0 48% 0); }
+    57%, 100% { opacity: 0; transform: translate(0, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-glitch:hover .nav-glitch__text,
+    .nav-glitch:hover .nav-glitch__text::before,
+    .nav-glitch:hover .nav-glitch__text::after {
+      animation: none;
+    }
+    .nav-glitch:hover .nav-glitch__text::before { opacity: 0.5; transform: translate(-1.5px, 0); }
+    .nav-glitch:hover .nav-glitch__text::after { opacity: 0.5; transform: translate(1.5px, 0); }
+  }
+</style>

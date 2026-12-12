@@ -1,0 +1,41 @@
+---
+import Badge from '~/components/posts/base/Badge.astro'
+import type { CardProps } from './List.astro'
+import { POSTS_CONFIG } from '~/config'
+
+interface Props extends CardProps {}
+
+const { post, base, class: className, style }: Props = Astro.props
+const recommendText = POSTS_CONFIG.recommendText
+
+const linkBase = base ?? (post.collection === 'archive' ? '/archive' : '/blog')
+---
+
+<article class:list={['group relative pl-10 pr-4', className]} {style}>
+  <div class="absolute left-0 top-0 h-full flex flex-col items-center">
+    <div class="h-2 w-2 rounded-full bg-primary/20 group-hover:bg-primary transition-colors z-10 mt-[0.25rem] sm:mt-[0.5rem]"></div>
+    <div class="flex-1 w-0.5 bg-gradient-to-b from-transparent via-muted-foreground/20 to-transparent"></div>
+  </div>
+
+  <div class="pb-8 group-last:pb-0">
+    <div class="flex flex-col sm:block">
+      <a href={`${linkBase}/${post.id}/`} class="block group/title">
+        <div class="text-base font-semibold text-foreground/90 group-hover:text-primary transition-colors">
+          {post.data.title}
+        </div>
+        {post.data.description && <p class="mt-2 text-sm text-muted-foreground/80 line-clamp-2 leading-5">{post.data.description}</p>}
+      </a>
+
+      {
+        post.data.tags && post.data.tags.length > 0 && (
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            {post.data.recommend && <Badge type="recommend" content={recommendText} />}
+            {post.data.tags.map((tag) => (
+              <Badge type="tag" content={tag} size="sm" />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</article>

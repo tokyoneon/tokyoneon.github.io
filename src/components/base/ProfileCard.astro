@@ -1,0 +1,401 @@
+---
+import { Image, getImage } from 'astro:assets'
+import { cn } from '~/lib/utils'
+import { SITE } from '~/config'
+import profilePic from '../../assets/tokyoneon.jpg'
+
+interface Props {
+  class?: string
+}
+const { class: className } = Astro.props
+
+const avatar = await getImage({ src: profilePic, width: 288, height: 288 })
+
+const jobTitle = 'Senior Application Security Engineer'
+const certRows = ['PWPE · CWEE · eWPTX · GWAPT', 'PWPP · CWES · eWPT · ASCP', 'CRTE · CRTP · PNPT · GPEN']
+
+const socials = [
+  { name: 'GitHub', href: 'https://github.com/tokyoneon', icon: 'icon-[ri--github-fill]' },
+  { name: 'Twitter', href: 'https://x.com/tokyoneon_', icon: 'icon-[ri--twitter-x-fill]' },
+]
+
+const EMAIL_CIPHERTEXT = 'YPwv86OvfKEuje1o5uJ/ldxMwjwqukeAur7Ktr9SlUngI44='
+const EMAIL_IV = 'k2iochWO8Tg6H6Ki'
+---
+
+<aside class={cn('profile-card', className)} aria-label="Profile">
+
+  <a href="/about/" aria-label="About Tokyoneon" class="glitch" style={`--avatar-img: url("${avatar.src}")`}>
+    <Image
+      src={profilePic}
+      width={288}
+      height={288}
+      alt="Tokyoneon"
+      class="glitch__img size-[144px] rounded-full object-cover ring-1 ring-border/60 shadow-sm"
+      loading="eager"
+    />
+    <span class="glitch__layer glitch__layer--r" aria-hidden="true"></span>
+    <span class="glitch__layer glitch__layer--m" aria-hidden="true"></span>
+    <span class="glitch__layer glitch__layer--b" aria-hidden="true"></span>
+    <span class="glitch__scan" aria-hidden="true"></span>
+  </a>
+
+  <h2 class="profile-name mt-4 text-2xl font-semibold tracking-tight">
+    <a href="/about/">{SITE.author}</a>
+  </h2>
+  <p class="mt-1 text-[0.9rem] font-semibold text-foreground/90 whitespace-nowrap">{jobTitle}</p>
+  <div class="mt-2 text-[0.9rem] text-muted-foreground leading-relaxed">
+    {certRows.map((row) => <p class="whitespace-nowrap">{row}</p>)}
+  </div>
+  <div class="mt-4 flex items-center justify-center gap-3">
+    {
+      socials.map((s) => (
+        <a href={s.href} aria-label={s.name} title={s.name} class="text-muted-foreground/80 hover:text-primary transition-colors">
+          <span class={cn('block size-6', s.icon)} />
+        </a>
+      ))
+    }
+    <a
+      class="js-email text-muted-foreground/80 hover:text-primary transition-colors"
+      data-c={EMAIL_CIPHERTEXT}
+      data-i={EMAIL_IV}
+      rel="nofollow noopener"
+      aria-label="Email"
+      title="Email"
+    >
+      <span class="block size-6 icon-[ri--mail-fill]"></span>
+    </a>
+  </div>
+</aside>
+
+<style>
+
+  .profile-card {
+
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+    padding: 2rem 1rem 2.5rem;
+    border-bottom: 1px solid hsl(var(--border) / 0.5);
+  }
+
+  @media (min-width: 79rem) {
+    .profile-card {
+      position: fixed;
+      top: 50%;
+      left: calc(50% - var(--layout-half-width));
+      transform: translate(-100%, -50%);
+      width: min(19rem, calc((100vw - var(--layout-width)) / 2 - 1rem));
+      max-width: none;
+      margin-inline: 0;
+      padding: 0 0.5rem;
+      border-bottom: 0;
+    }
+  }
+
+  .profile-name {
+    color: var(--color-link);
+  }
+
+  .profile-name a {
+    color: inherit;
+    transition: color 0.2s ease;
+  }
+
+  .profile-name a:hover {
+    color: var(--color-link-hover);
+  }
+
+  .glitch {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+  }
+  .glitch__img {
+    display: block;
+    transition:
+      filter 0.2s ease,
+      transform 0.2s ease;
+    will-change: filter, transform;
+  }
+
+  .glitch__layer,
+  .glitch__scan {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .glitch__layer {
+    background: var(--avatar-img) center / cover no-repeat;
+
+    mix-blend-mode: normal;
+    will-change: clip-path, transform, filter;
+  }
+
+  .glitch__layer--r {
+    filter: contrast(2.2) brightness(0.85) sepia(1) saturate(8) hue-rotate(-42deg);
+  }
+
+  .glitch__layer--m {
+    filter: contrast(4) brightness(1.15) sepia(1) saturate(9) hue-rotate(272deg);
+  }
+
+  .glitch__layer--b {
+    filter: contrast(2) brightness(1.05) sepia(1) saturate(6) hue-rotate(135deg);
+  }
+
+  .glitch__scan {
+    background:
+      radial-gradient(rgba(0, 0, 0, 0.55) 36%, transparent 38%) 0 0 / 5px 5px,
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+  }
+
+  .glitch:hover .glitch__img {
+    animation: glitch-img 4.8s steps(1, end) infinite;
+  }
+  .glitch:hover .glitch__layer--r {
+    animation: glitch-r 4.8s steps(1, end) infinite;
+  }
+  .glitch:hover .glitch__layer--m {
+    animation: glitch-m 4.8s steps(1, end) infinite;
+  }
+  .glitch:hover .glitch__layer--b {
+    animation: glitch-b 4.8s steps(1, end) infinite;
+  }
+  .glitch:hover .glitch__scan {
+    animation: glitch-scan 4.8s steps(1, end) infinite;
+  }
+
+  @keyframes glitch-img {
+    0% {
+      filter: brightness(0.12);
+    }
+    2% {
+      filter: brightness(1);
+    }
+    4% {
+      filter: brightness(0.35) contrast(1.4);
+    }
+    6% {
+      filter: brightness(1);
+    }
+
+    9%,
+    49% {
+      filter: none;
+    }
+
+    50% {
+      filter: brightness(0.2);
+    }
+    52% {
+      filter: brightness(1);
+    }
+
+    54%,
+    100% {
+      filter: none;
+    }
+  }
+
+  @keyframes glitch-r {
+    0% {
+      opacity: 0.95;
+      clip-path: inset(0 0 62% 0);
+      transform: translateX(-9px);
+    }
+    2% {
+      opacity: 0.95;
+      clip-path: inset(0 0 74% 0);
+      transform: translateX(5px);
+    }
+    4% {
+      opacity: 0.92;
+      clip-path: inset(18% 0 50% 0);
+      transform: translateX(-6px);
+    }
+    6% {
+      opacity: 0.9;
+      clip-path: inset(0 0 66% 0);
+      transform: translateX(0);
+    }
+    9%,
+    49% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.92;
+      clip-path: inset(0 0 58% 0);
+      transform: translateX(7px);
+    }
+    52% {
+      opacity: 0.9;
+      clip-path: inset(10% 0 60% 0);
+      transform: translateX(-5px);
+    }
+    54%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes glitch-m {
+    0% {
+      opacity: 0.95;
+      clip-path: inset(38% 0 30% 0);
+      transform: translateX(11px);
+    }
+    2% {
+      opacity: 0.95;
+      clip-path: inset(26% 0 42% 0);
+      transform: translateX(-8px);
+    }
+    4% {
+      opacity: 0.92;
+      clip-path: inset(50% 0 22% 0);
+      transform: translateX(9px);
+    }
+    6% {
+      opacity: 0.9;
+      clip-path: inset(34% 0 34% 0);
+      transform: translateX(-4px);
+    }
+    9%,
+    49% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.92;
+      clip-path: inset(42% 0 30% 0);
+      transform: translateX(-9px);
+    }
+    52% {
+      opacity: 0.9;
+      clip-path: inset(30% 0 44% 0);
+      transform: translateX(6px);
+    }
+    54%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes glitch-b {
+    0% {
+      opacity: 0.95;
+      clip-path: inset(70% 0 0 0);
+      transform: translateX(8px);
+    }
+    2% {
+      opacity: 0.95;
+      clip-path: inset(58% 0 0 0);
+      transform: translateX(-6px);
+    }
+    4% {
+      opacity: 0.92;
+      clip-path: inset(72% 0 0 0);
+      transform: translateX(5px);
+    }
+    6% {
+      opacity: 0.9;
+      clip-path: inset(66% 0 0 0);
+      transform: translateX(0);
+    }
+    9%,
+    49% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.92;
+      clip-path: inset(72% 0 0 0);
+      transform: translateX(-6px);
+    }
+    52% {
+      opacity: 0.9;
+      clip-path: inset(60% 0 0 0);
+      transform: translateX(5px);
+    }
+    54%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes glitch-scan {
+    0% {
+      opacity: 0.5;
+      background-position:
+        0 0,
+        0 0;
+    }
+    3% {
+      opacity: 0.45;
+      background-position:
+        2px 3px,
+        0 2px;
+    }
+    6% {
+      opacity: 0.4;
+      background-position:
+        0 1px,
+        0 0;
+    }
+    9%,
+    49% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.45;
+      background-position:
+        3px 0,
+        0 1px;
+    }
+    53% {
+      opacity: 0.4;
+      background-position:
+        0 2px,
+        0 0;
+    }
+    54%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glitch:hover .glitch__img,
+    .glitch:hover .glitch__layer--r,
+    .glitch:hover .glitch__layer--m,
+    .glitch:hover .glitch__layer--b,
+    .glitch:hover .glitch__scan {
+      animation: none;
+    }
+    .glitch:hover .glitch__layer--r {
+      opacity: 0.9;
+      clip-path: inset(0 0 66% 0);
+      transform: translateX(-5px);
+    }
+    .glitch:hover .glitch__layer--m {
+      opacity: 0.9;
+      clip-path: inset(34% 0 34% 0);
+      transform: translateX(6px);
+    }
+    .glitch:hover .glitch__layer--b {
+      opacity: 0.9;
+      clip-path: inset(66% 0 0 0);
+      transform: translateX(-4px);
+    }
+    .glitch:hover .glitch__scan {
+      opacity: 0.35;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+
+import Layout from '~/layouts/Layout.astro'
+import Prose from '~/components/posts/base/Prose.astro'
+import DecodeBanner from '~/components/atfm/DecodeBanner.astro'
+import AtfmNav from '~/components/atfm/AtfmNav.astro'
+import AtfmNavMobile from '~/components/atfm/AtfmNavMobile.astro'
+import { Content as AtfmContent } from '~/atfm-content.mdx'
+
+const title = 'ATFM'
+const description = 'The Application Testing Field Manual (ATFM) — a concise, quick-reference guide to web application security testing.'
+---
+
+<Layout {title} {description}>
+  <AtfmNavMobile />
+  <div class="relative z-[1]">
+    <div class="py-8 pb-10 px-6 sm:px-8">
+      <div class="global-layout-width mx-auto">
+        <DecodeBanner />
+      </div>
+
+      <div class="atfm-landing">
+        <Prose>
+          <AtfmContent />
+        </Prose>
+      </div>
+    </div>
+  </div>
+  <AtfmNav />
+</Layout>

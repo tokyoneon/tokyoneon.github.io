@@ -1,0 +1,21 @@
+---
+
+import Prose from '~/components/posts/base/Prose.astro'
+
+interface Props {
+  frontmatter: any
+}
+
+const { frontmatter } = Astro.props
+---
+
+<article class="relative fade-up">
+  <div class="px-6 sm:px-8 py-4 sm:py-6 lg:py-8">
+    <div class="global-layout-width mx-auto">
+      <Prose>
+        <h1>{frontmatter.title}</h1>
+        <slot />
+      </Prose>
+    </div>
+  </div>
+</article>

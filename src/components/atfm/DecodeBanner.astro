@@ -1,0 +1,211 @@
+---
+
+interface Props {
+
+  text?: string
+
+  duration?: number
+
+  collisionRate?: number
+}
+
+const { text = 'Application Testing Field Manual', duration = 3000, collisionRate = 0.3 } = Astro.props
+
+const charset = '▒░▒░/\\|_"}{][%$#@!!?><,.`~^-=+*#%@&$ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789'
+
+const chars = [...text]
+---
+
+<div class="atfm-banner-wrap">
+  <h1
+    class="atfm-banner tracking-tight text-4xl sm:text-5xl bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent pb-1.5 text-center"
+    aria-label={text}
+  >
+    <span
+      class="atfm-banner__line"
+      aria-hidden="true"
+      data-atfm-decode
+      data-duration={String(duration)}
+      data-collision-rate={String(collisionRate)}
+      data-charset={charset}
+    >
+      {chars.map((char) => <span class="atfm-banner__char">{char}</span>)}
+    </span>
+  </h1>
+</div>
+
+<script is:inline>
+  ;(function () {
+    var line = document.querySelector('[data-atfm-decode]')
+    if (!line) return
+
+    var spans = Array.prototype.slice.call(line.querySelectorAll('.atfm-banner__char'))
+    if (!spans.length) return
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    var target = spans.map(function (span) {
+      return span.textContent
+    })
+    var charset = line.getAttribute('data-charset') || 'ABCDEF0123456789'
+    var duration = Number(line.getAttribute('data-duration')) || 4500
+
+    var idx = []
+    for (var i = 0; i < spans.length; i++) if (target[i].trim() !== '') idx.push(i)
+    if (!idx.length) return
+
+    function pin(span, width) {
+      span.style.display = 'inline-block'
+      span.style.width = width + 'px'
+      span.style.textAlign = 'center'
+    }
+    function unpin(span) {
+      span.style.removeProperty('display')
+      span.style.removeProperty('width')
+      span.style.removeProperty('text-align')
+    }
+
+    function naturalWidths() {
+      var saved = []
+      var w = []
+      var a
+      for (a = 0; a < idx.length; a++) {
+        saved.push(spans[idx[a]].textContent)
+        unpin(spans[idx[a]])
+        spans[idx[a]].textContent = target[idx[a]]
+      }
+      for (a = 0; a < idx.length; a++) w.push(spans[idx[a]].getBoundingClientRect().width)
+      for (a = 0; a < idx.length; a++) spans[idx[a]].textContent = saved[a]
+      return w
+    }
+
+    function glyphWidths() {
+      var probe = document.createElement('span')
+      probe.setAttribute('aria-hidden', 'true')
+      probe.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:pre;visibility:hidden'
+      var cells = []
+      var g
+      for (g = 0; g < charset.length; g++) {
+        var cell = document.createElement('span')
+        cell.textContent = charset.charAt(g)
+        probe.appendChild(cell)
+        cells.push(cell)
+      }
+      line.appendChild(probe)
+      var w = cells.map(function (cell) {
+        return cell.getBoundingClientRect().width
+      })
+      line.removeChild(probe)
+      return w
+    }
+
+    var OVERFLOW_LIMIT = 1.3
+    function poolsFor(boxWidths) {
+      var glyphs = glyphWidths()
+      var narrowest = 0
+      var g
+      for (g = 1; g < glyphs.length; g++) if (glyphs[g] < glyphs[narrowest]) narrowest = g
+      return boxWidths.map(function (box) {
+        var pool = ''
+        for (var i = 0; i < glyphs.length; i++) if (glyphs[i] <= box * OVERFLOW_LIMIT) pool += charset.charAt(i)
+        return pool || charset.charAt(narrowest)
+      })
+    }
+
+    var widths = naturalWidths()
+    var pools = poolsFor(widths)
+
+    var COLLISION_RATE = Number(line.getAttribute('data-collision-rate'))
+    if (!(COLLISION_RATE >= 0 && COLLISION_RATE <= 1)) COLLISION_RATE = 0.3
+
+    function randChar(slot) {
+      var pool = Math.random() < COLLISION_RATE ? charset : pools[slot]
+      return pool.charAt(Math.floor(Math.random() * pool.length))
+    }
+
+    var order = idx.slice()
+    for (var k = order.length - 1; k > 0; k--) {
+      var j = Math.floor(Math.random() * (k + 1))
+      var swap = order[k]
+      order[k] = order[j]
+      order[j] = swap
+    }
+    var lockAt = {}
+    for (var p = 0; p < order.length; p++) lockAt[order[p]] = ((p + 1) / order.length) * duration
+
+    for (var s = 0; s < idx.length; s++) {
+      pin(spans[idx[s]], widths[s])
+      spans[idx[s]].textContent = randChar(s)
+      spans[idx[s]].className = 'atfm-banner__char is-scrambling'
+    }
+
+    function lock(span, char) {
+      span.textContent = char
+      span.className = 'atfm-banner__char'
+      unpin(span)
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        widths = naturalWidths()
+        pools = poolsFor(widths)
+        for (var q = 0; q < idx.length; q++) {
+          if (spans[idx[q]].className.indexOf('is-scrambling') !== -1) pin(spans[idx[q]], widths[q])
+        }
+      })
+    }
+
+    var start = null
+    var lastTick = 0
+
+    var TICK = 75
+
+    function frame(now) {
+      if (start === null) start = now
+      var elapsed = now - start
+      if (now - lastTick >= TICK || elapsed >= duration) {
+        lastTick = now
+        for (var c = 0; c < idx.length; c++) {
+          var at = idx[c]
+          if (elapsed >= lockAt[at]) {
+            if (spans[at].textContent !== target[at]) lock(spans[at], target[at])
+          } else {
+            spans[at].textContent = randChar(c)
+          }
+        }
+      }
+      if (elapsed < duration) {
+        requestAnimationFrame(frame)
+      } else {
+        for (var f = 0; f < idx.length; f++) lock(spans[idx[f]], target[idx[f]])
+      }
+    }
+    requestAnimationFrame(frame)
+  })()
+</script>
+
+<style>
+  .atfm-banner-wrap {
+
+    container-type: inline-size;
+    margin-bottom: 2rem;
+  }
+
+  .atfm-banner {
+    margin: 0;
+
+    font-size: min(3rem, calc(100cqw / 16.2));
+    line-height: 1.2;
+  }
+
+  .atfm-banner__line {
+
+    white-space: nowrap;
+    display: block;
+    overflow: hidden;
+  }
+
+  .atfm-banner__char.is-scrambling {
+    color: var(--color-muted-foreground);
+  }
+</style>

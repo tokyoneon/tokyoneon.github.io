@@ -1,0 +1,39 @@
+---
+import '~/styles/global.css'
+import '~/styles/markdown.css'
+import '~/styles/lqip.css'
+import '~/styles/github-card.css'
+import { SITE } from '~/config'
+import Head from '~/components/base/Head.astro'
+import Header from './Header.astro'
+import Footer from './Footer.astro'
+import ProfileCard from '~/components/base/ProfileCard.astro'
+import BackToTop from '~/components/posts/toc/BackToTop.astro'
+
+type Props = {
+  title: string
+  description: string
+  image?: string
+  disableViewTransition?: boolean
+}
+
+const { title, description, image, disableViewTransition }: Props = Astro.props
+---
+
+<!doctype html>
+<html lang={SITE.lang} transition:name="root" transition:animate={SITE.transition && !disableViewTransition ? 'fade' : 'none'}>
+  <head>
+    <Head title={`${title} | ${SITE.title}`} {description} {image} />
+  </head>
+  <body class="flex flex-col">
+    <Header />
+    <ProfileCard />
+    <div class="grow flex">
+      <main class="relative border-x border-border/50 global-layout-width mx-auto grow min-w-0">
+        <slot />
+      </main>
+    </div>
+    <Footer />
+    <BackToTop id="backToTopMobile" class="2xl:hidden fixed bottom-14 sm:right-8 right-6 z-50 flex flex-col gap-3" />
+  </body>
+</html>

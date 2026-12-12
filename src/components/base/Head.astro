@@ -1,0 +1,90 @@
+---
+import { ClientRouter } from 'astro:transitions'
+import { ANALYTICS_CONFIG, SITE } from '~/config'
+
+type Props = {
+  title: string
+  description: string
+  image?: string
+}
+
+const { title, description, image }: Props = Astro.props
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+const ogImage = new URL(image || SITE.ogImage, Astro.url)
+---
+
+<script is:inline define:vars={{ themeAnimation: SITE.themeAnimation }}>
+  window.__themeAnimation = themeAnimation
+</script>
+<script is:inline src="/js/theme.js"></script>
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="google" content="notranslate" />
+
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
+<meta name="author" content={SITE.author} />
+
+<meta name="theme-color" content="" />
+<meta name="color-scheme" content="light dark" />
+
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+
+<script is:inline defer src="/js/email.js"></script>
+
+<link rel="alternate" type="application/rss+xml" title={SITE.title} href={new URL('/rss.xml', Astro.site).href} />
+
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+
+<link rel="preload" href="/fonts/GeistVF.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+<link rel="preload" href="/fonts/Lexend-VariableFont_wght.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+<link rel="canonical" href={canonicalURL} />
+
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<meta property="og:type" content="website" />
+<meta property="og:url" content={Astro.url} />
+<meta property="og:title" content={title} />
+<meta property="og:site_name" content={SITE.title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImage} />
+
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:title" content={title} />
+<meta property="twitter:description" content={description} />
+<meta property="twitter:image" content={ogImage} />
+
+{
+  ANALYTICS_CONFIG.umami?.enabled && (
+    <script
+      is:inline
+      defer
+      src={ANALYTICS_CONFIG.umami.serverUrl}
+      data-website-id={ANALYTICS_CONFIG.umami.websiteId}
+    ></script>
+  )
+}
+{
+  ANALYTICS_CONFIG.vercount?.enabled && (
+    <script is:inline defer src="https://events.vercount.one/js" data-astro-rerun></script>
+  )
+}
+{
+  ANALYTICS_CONFIG.google?.enabled && (
+    <>
+      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ANALYTICS_CONFIG.google.id}`}></script>
+      <script is:inline define:vars={{ id: ANALYTICS_CONFIG.google.id }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', id);
+      </script>
+    </>
+  )
+}
+
+<ClientRouter fallback="swap" />

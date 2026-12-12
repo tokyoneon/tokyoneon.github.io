@@ -1,0 +1,152 @@
+---
+
+import { nextUid } from '~/lib/utils'
+
+interface Props {
+
+  label: string
+
+  defaultIndex?: number
+}
+
+const { label, defaultIndex = 0 } = Astro.props
+
+const rendered = await Astro.slots.render('default')
+
+const parts = rendered.split(/<!--atfm-tab:(.*?)-->/s)
+const tabs = []
+for (let i = 1; i < parts.length; i += 2) {
+  tabs.push({
+    label: decodeURIComponent(parts[i]),
+    html: parts[i + 1] ?? '',
+  })
+}
+
+const selected = Math.min(Math.max(defaultIndex, 0), Math.max(tabs.length - 1, 0))
+const uid = nextUid('atfm-tabs')
+
+const slugify = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+const panelId = (tabLabel: string, i: number) => {
+  const slug = slugify(tabLabel)
+  return slug ? `tab-${slug}` : `${uid}-panel-${i}`
+}
+---
+
+{
+  tabs.length > 0 && (
+    <div class="atfm-tabs" data-atfm-tabs>
+      <div class="atfm-tablist" role="tablist" aria-label={label}>
+        {tabs.map((tab, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${uid}-tab-${i}`}
+            aria-controls={panelId(tab.label, i)}
+            aria-selected={i === selected ? 'true' : 'false'}
+            tabindex={i === selected ? 0 : -1}
+            class="atfm-tab"
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      {tabs.map((tab, i) => (
+        <div
+          class="atfm-tab-panel"
+          role="tabpanel"
+          id={panelId(tab.label, i)}
+          aria-labelledby={`${uid}-tab-${i}`}
+          tabindex="0"
+          hidden={i !== selected}
+          set:html={tab.html}
+        />
+      ))}
+    </div>
+  )
+}
+
+<script>
+
+  function initTabs(root: HTMLElement) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'))
+    if (!tabs.length) return
+
+    function select(index: number, moveFocus = false) {
+      tabs.forEach((tab, i) => {
+        const isSelected = i === index
+        tab.setAttribute('aria-selected', String(isSelected))
+        tab.tabIndex = isSelected ? 0 : -1
+        panels[i]?.toggleAttribute('hidden', !isSelected)
+      })
+      if (moveFocus) tabs[index]?.focus()
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', (event) => {
+        select(i)
+
+        if (!event.isTrusted) return
+        const id = panels[i]?.id
+        if (id) history.replaceState(null, '', `#${id}`)
+      })
+      tab.addEventListener('keydown', (event) => {
+        const keys: Record<string, number> = {
+          ArrowRight: (i + 1) % tabs.length,
+          ArrowLeft: (i - 1 + tabs.length) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        }
+        const next = keys[event.key]
+        if (next === undefined) return
+        event.preventDefault()
+        select(next, true)
+      })
+    })
+  }
+
+  function initAllTabs() {
+    document.querySelectorAll<HTMLElement>('[data-atfm-tabs]').forEach((root) => {
+      if (root.dataset.atfmTabsReady) return
+      root.dataset.atfmTabsReady = 'true'
+      initTabs(root)
+    })
+  }
+
+  function revealHashTarget() {
+    const id = decodeURIComponent(location.hash.slice(1))
+    if (!id) return
+    const target = document.getElementById(id)
+    if (!target) return
+
+    const panels: HTMLElement[] = []
+    let panel = target.closest<HTMLElement>('[role="tabpanel"]')
+    while (panel) {
+      panels.push(panel)
+      panel = panel.parentElement?.closest<HTMLElement>('[role="tabpanel"]') ?? null
+    }
+    if (!panels.length) return
+
+    for (const p of panels.reverse()) {
+      document.getElementById(p.getAttribute('aria-labelledby') ?? '')?.click()
+    }
+
+    target.scrollIntoView()
+  }
+
+  function init() {
+    initAllTabs()
+    revealHashTarget()
+  }
+
+  init()
+
+  document.addEventListener('astro:page-load', init)
+
+  window.addEventListener('hashchange', revealHashTarget)
+</script>

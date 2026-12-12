@@ -1,0 +1,87 @@
+---
+import PageTitle from '~/components/base/PageTitle.astro'
+import { TAGS_CONFIG } from '~/config'
+import Layout from '~/layouts/Layout.astro'
+import { getAllTaggable } from '~/lib/data'
+import { getAllTags } from '~/lib/data'
+
+const { title, description, introduce } = TAGS_CONFIG
+
+const [tagsMap, posts] = await Promise.all([getAllTags(), getAllTaggable()])
+
+const sortedTags = Object.entries(tagsMap)
+  .map(([tag, count]) => ({
+    name: tag,
+    count,
+  }))
+  .sort((a, b) => b.count - a.count)
+
+const maxCount = Math.max(...sortedTags.map((t) => t.count))
+---
+
+<Layout {title} {description}>
+  <div class="relative z-[1] py-8 pb-10 px-6 sm:px-8">
+    <div class="mb-12">
+      <PageTitle {title} {introduce} />
+
+      <div class="mt-6 flex items-center gap-6 text-sm text-muted-foreground">
+        <span class="flex items-center gap-1.5">
+          <span class="icon-[ph--hash] size-4"></span>
+          {sortedTags.length} tags total
+        </span>
+        <span class="flex items-center gap-1.5">
+          <span class="icon-[ph--article] size-4"></span>
+          {posts.length} posts total
+        </span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 fade-up" data-astro-transition="animate">
+      {
+        sortedTags.map((tag, index) => {
+          const sizeClass = tag.count >= 10 ? 'text-base' : tag.count >= 5 ? 'text-sm' : 'text-xs'
+          const priorityClass = index < 6 ? 'ring-2 ring-primary/10' : ''
+
+          return (
+            <a
+              href={`/tags/${tag.name}/`}
+              class={`group relative block p-4 rounded-lg bg-background border border-border/40 hover:border-border hover:bg-muted/30 transition-all duration-200 ${priorityClass}`}
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                  <span class="icon-[ph--hash] size-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <span class={`font-medium text-foreground group-hover:text-primary transition-colors truncate ${sizeClass}`}>
+                    {tag.name}
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-1 ml-2">
+                  <span class="text-xs text-muted-foreground group-hover:text-foreground transition-colors">{tag.count}</span>
+                  <span class="icon-[ph--article] size-3.5 text-muted-foreground/70 group-hover:text-muted-foreground transition-colors" />
+                </div>
+              </div>
+
+              <div class="mt-3 w-full h-1 bg-muted/50 rounded-full overflow-hidden">
+                <div
+                  class="h-full bg-gradient-to-r from-primary/60 to-primary/80 rounded-full transition-all duration-300 group-hover:from-primary group-hover:to-primary/90"
+                  style={`width: ${Math.min((tag.count / maxCount) * 100, 100)}%`}
+                />
+              </div>
+
+              <div class="absolute inset-0 rounded-lg bg-gradient-to-br from-primary/0 via-transparent to-accent/0 opacity-0 group-hover:from-primary/5 group-hover:to-accent/5 group-hover:opacity-100 transition-all duration-200 pointer-events-none" />
+            </a>
+          )
+        })
+      }
+    </div>
+
+    {
+      sortedTags.length === 0 && (
+        <div class="text-center py-12">
+          <span class="icon-[ph--tag] size-12 text-muted-foreground/50 mx-auto block mb-4" />
+          <p class="text-muted-foreground">No tags available</p>
+        </div>
+      )
+    }
+  </div>
+</Layout>

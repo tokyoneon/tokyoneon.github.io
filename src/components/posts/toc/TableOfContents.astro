@@ -1,0 +1,169 @@
+---
+import type { MarkdownHeading } from 'astro'
+import { POSTS_CONFIG } from '~/config'
+import { buildTocEntries, cn, tocIndentClass } from '~/lib/utils'
+
+interface Props {
+  headings: MarkdownHeading[]
+  class?: string
+}
+
+const { headings, class: className } = Astro.props
+
+const filteredHeadings = buildTocEntries(headings)
+---
+
+<div
+  class={cn(
+    'hidden 2xl:block fixed top-30 right-[calc(50%_-_var(--layout-half-width))] translate-x-full w-[clamp(12rem,18vw,18rem)]',
+    className
+  )}
+>
+  <nav class="p-4">
+    <h3 class="font-sans text-sm font-medium mb-4 text-foreground/80 flex items-center gap-2 pl-2">
+      <span class="icon-[fluent--list-20-filled] w-4 h-4 opacity-85"></span>
+      {POSTS_CONFIG.tocText}
+    </h3>
+    <div class="relative h-[calc(100vh-24rem)] overflow-hidden">
+      <ul
+        class="space-y-2 absolute w-full transition-transform duration-300 will-change-transform"
+        data-desktop-toc-list
+        style="content-visibility: auto;"
+      >
+        {
+          filteredHeadings.map((heading) => {
+            const depthClass = heading.relativeDepth === 0 ? 'font-medium text-foreground' : 'text-foreground/60 hover:text-foreground/90'
+
+            return (
+              <li class={cn(depthClass, tocIndentClass(heading.relativeDepth))}>
+                <a
+                  href={`#${heading.slug}`}
+                  data-desktop-heading-link
+                  class={cn(
+                    'group toc-link flex items-center text-sm min-h-[1.75rem] w-full overflow-hidden relative',
+                    'bg-gradient-to-r to-transparent'
+                  )}
+                >
+                  {}
+                  <span class="toc-num font-mono flex items-center px-2 text-xs min-w-[2rem]">
+                    {heading.order !== null ? heading.order.toString().padStart(2, '0') : ''}
+                  </span>
+                  <span class="toc-text leading-[1.75rem] truncate pr-2" title={heading.text}>
+                    {heading.text}
+                  </span>
+                </a>
+              </li>
+            )
+          })
+        }
+      </ul>
+    </div>
+  </nav>
+</div>
+
+<style>
+
+  .toc-link:hover,
+  .toc-link[data-active] {
+    --tw-gradient-from: var(--toc-active-wash);
+    background-image: linear-gradient(to right, var(--toc-active-wash), transparent);
+  }
+
+  .toc-num {
+    color: hsl(var(--primary) / 0.5);
+    transition: color 0.2s ease;
+  }
+  .toc-text {
+    transition: color 0.2s ease;
+  }
+
+  .toc-link:hover .toc-num,
+  .toc-link[data-active] .toc-num,
+  .toc-link:hover .toc-text,
+  .toc-link[data-active] .toc-text {
+    color: var(--toc-active);
+  }
+</style>
+
+<script>
+  function updateActiveHeading() {
+    const headingElements = document.querySelectorAll('h1[id], h2[id], h3[id], h4[id]')
+    const headingLinks = document.querySelectorAll('[data-desktop-heading-link]')
+    const tocList = document.querySelector('[data-desktop-toc-list]') as HTMLElement
+    const tocContainer = tocList?.parentElement as HTMLElement
+
+    if (!headingLinks.length) return
+
+    let currentActiveHeading: string | null = null
+    let scrollTimeout: number | null = null
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.intersectionRatio > 0) {
+            const id = entry.target.id
+            if (currentActiveHeading === id) return
+
+            currentActiveHeading = id
+            headingLinks.forEach((link) => {
+              if (link.getAttribute('href') === `#${id}`) {
+                link.setAttribute('data-active', '')
+
+                if (scrollTimeout) {
+                  window.cancelAnimationFrame(scrollTimeout)
+                }
+
+                scrollTimeout = window.requestAnimationFrame(() => {
+                  if (tocList && tocContainer) {
+                    const containerHeight = tocContainer.offsetHeight
+                    const activeLinkElement = link as HTMLElement
+                    const activeLinkTop = activeLinkElement.offsetTop
+                    const activeLinkHeight = activeLinkElement.offsetHeight
+                    const tocListHeight = tocList.offsetHeight
+
+                    let targetTransform = Math.max(0, activeLinkTop - containerHeight / 2 + activeLinkHeight / 2)
+                    targetTransform = Math.min(targetTransform, tocListHeight - containerHeight)
+
+                    tocList.style.transition = 'transform 0.3s ease-out'
+                    tocList.style.transform = `translateY(-${targetTransform}px)`
+                  }
+                })
+              } else {
+                link.removeAttribute('data-active')
+              }
+            })
+          }
+        })
+      },
+      {
+        rootMargin: '-96px 0px -85% 0px',
+        threshold: [0, 1],
+      }
+    )
+
+    headingElements.forEach((heading) => observer.observe(heading))
+
+    setTimeout(() => {
+      const visibleHeading = Array.from(headingElements).find((heading) => {
+        const rect = heading.getBoundingClientRect()
+        return rect.top > 10 && rect.top < window.innerHeight * 0.33
+      })
+      if (visibleHeading) {
+        const link = document.querySelector(`[href="#${visibleHeading.id}"]`)
+        link?.setAttribute('data-active', '')
+      } else {
+        headingLinks[0]?.setAttribute('data-active', '')
+      }
+    }, 100)
+
+    return () => observer.disconnect()
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const cleanup = updateActiveHeading()
+
+    document.addEventListener('astro:before-swap', () => {
+      cleanup?.()
+    })
+  })
+</script>

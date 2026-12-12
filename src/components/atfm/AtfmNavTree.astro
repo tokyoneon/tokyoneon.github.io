@@ -1,0 +1,159 @@
+---
+
+import type { AtfmSection } from '~/lib/atfm'
+import { cn } from '~/lib/utils'
+
+interface Props {
+  tree: AtfmSection[]
+
+  currentId?: string
+  class?: string
+}
+
+const { tree, currentId, class: className } = Astro.props
+
+const activeSectionId = currentId?.split('/')[0]
+const isCurrent = (id: string) => id === currentId
+
+const rowClass = 'flex items-center min-h-[1.75rem] text-sm transition-colors'
+const linkClass = 'atfm-nav-link flex-1 ps-2 leading-[1.75rem] text-foreground/60 aria-[current=page]:font-medium'
+
+const sectionLinkClass = cn(linkClass, 'truncate font-medium text-foreground/80')
+const pageRowClass = 'flex items-center min-h-[1.75rem] text-sm transition-colors'
+const pageLinkClass = cn(linkClass, 'truncate atfm-nav-page-link')
+---
+
+<ul class={cn('atfm-nav space-y-1', className)}>
+  {
+    tree.map((section) => (
+      <li>
+        {section.children.length === 0 ? (
+
+          <div class={rowClass}>
+            <a href={section.href} aria-current={isCurrent(section.id) ? 'page' : undefined} class={sectionLinkClass}>
+              {section.title}
+            </a>
+            <span class="shrink-0 w-7 text-center text-xs font-mono text-foreground/25 select-none" aria-hidden="true">
+              —
+            </span>
+          </div>
+        ) : (
+          <details open={section.id === activeSectionId}>
+            <summary class={cn(rowClass, 'atfm-nav-summary cursor-pointer')}>
+              <a href={section.href} aria-current={isCurrent(section.id) ? 'page' : undefined} class={sectionLinkClass}>
+                {section.title}
+              </a>
+              <span class="atfm-nav-caret shrink-0 flex items-center justify-center w-7 self-stretch text-foreground/40 hover:text-primary">
+                <span class="icon-[ph--caret-right] w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+            </summary>
+            <ul class="mt-1 space-y-1 border-l border-border/60 ml-3.5">
+              {section.children.map((page) => (
+                <li class={cn(pageRowClass, 'pl-1')}>
+                  <a href={page.href} aria-current={isCurrent(page.id) ? 'page' : undefined} class={pageLinkClass} title={page.title}>
+                    {page.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+
+  .atfm-nav-link:hover,
+  .atfm-nav-link[aria-current='page'],
+  .atfm-nav-summary:hover {
+    background-image: linear-gradient(to right, var(--toc-active-wash), transparent);
+  }
+
+  .atfm-nav-link:hover,
+  .atfm-nav-link[aria-current='page'] {
+    color: var(--toc-active);
+  }
+
+  .atfm-nav-page-link::before {
+    content: '\00b7\00a0';
+  }
+
+  .atfm-nav summary {
+    list-style: none;
+  }
+  .atfm-nav summary::-webkit-details-marker {
+    display: none;
+  }
+  .atfm-nav details[open] > summary .atfm-nav-caret {
+    transform: rotate(90deg);
+  }
+  .atfm-nav-caret {
+    transition: transform 0.2s ease;
+  }
+
+  .atfm-nav-caret {
+    min-height: 1.75rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .atfm-nav-caret {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+
+  function treesIn(node: ParentNode) {
+    return Array.from(node.querySelectorAll<HTMLElement>('.atfm-nav'))
+  }
+
+  function collapseOthers(tree: HTMLElement, keep: HTMLDetailsElement | null) {
+    tree.querySelectorAll<HTMLDetailsElement>('details').forEach((d) => {
+      if (d !== keep && d.open) d.open = false
+    })
+  }
+
+  function initAccordion() {
+    treesIn(document).forEach((tree) => {
+      tree.querySelectorAll<HTMLDetailsElement>('details').forEach((details) => {
+        if (details.dataset.atfmAccordion) return
+        details.dataset.atfmAccordion = 'true'
+
+        details.addEventListener('toggle', () => {
+          if (!details.open) return
+          collapseOthers(tree, details)
+        })
+      })
+    })
+  }
+
+  function syncAtfmNav() {
+    const here = location.pathname.replace(/\/+$/, '')
+    treesIn(document).forEach((tree) => {
+      let active: HTMLDetailsElement | null = null
+      tree.querySelectorAll<HTMLAnchorElement>('.atfm-nav-link').forEach((link) => {
+        const target = new URL(link.href).pathname.replace(/\/+$/, '')
+        if (target === here) {
+          link.setAttribute('aria-current', 'page')
+          active = link.closest('details')
+        } else {
+          link.removeAttribute('aria-current')
+        }
+      })
+
+      if (active) (active as HTMLDetailsElement).open = true
+      collapseOthers(tree, active)
+    })
+  }
+
+  function init() {
+    initAccordion()
+    syncAtfmNav()
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
+</script>
